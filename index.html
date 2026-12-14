@@ -1,0 +1,1792 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Christmas with the Carbajals</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500;1,700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #e8efe9;
+        --bg-deep: #dce7dd;
+        --surface: #fbfaf6;
+        --surface-2: #f1ece0;
+        --ink: #22302a;
+        --ink-soft: #4c5d55;
+        --pine: #1d4636;
+        --pine-deep: #123528;
+        --berry: #a4262c;
+        --berry-deep: #7e1d22;
+        --gold: #b8862f;
+        --gold-soft: #e9d9ae;
+        --plum: #4a3566;
+        --line: rgba(34, 48, 42, 0.16);
+        --shadow: 0 18px 40px rgba(18, 53, 40, 0.16);
+        --hero-ink: #fdf9ee;
+        --radius: 20px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0c1f18;
+          --bg-deep: #081711;
+          --surface: #173129;
+          --surface-2: #1d3a30;
+          --ink: #f0ead8;
+          --ink-soft: #b9c6bb;
+          --pine: #2c5f4a;
+          --pine-deep: #0a1a13;
+          --berry: #d0555c;
+          --berry-deep: #a4262c;
+          --gold: #d9ab4e;
+          --gold-soft: #4a3d1e;
+          --plum: #9a86c4;
+          --line: rgba(240, 234, 216, 0.18);
+          --shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+      }
+      body {
+        margin: 0;
+        font-family: "Nunito", system-ui, -apple-system, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.55;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+      a { color: inherit; }
+      :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+      .serif { font-family: "Playfair Display", Georgia, serif; }
+
+      /* ---------- Snow ---------- */
+      #snow {
+        position: fixed; inset: 0; z-index: 40; pointer-events: none;
+      }
+
+      /* ---------- Hero ---------- */
+      .hero {
+        position: relative;
+        background: var(--pine-deep);
+        color: var(--hero-ink);
+        overflow: hidden;
+      }
+      .hero-img-wrap { position: relative; }
+      .hero-img-wrap img {
+        display: block; width: 100%; height: auto;
+        aspect-ratio: 2352 / 1008; object-fit: cover;
+      }
+      .hero-img-wrap::after {
+        content: ""; position: absolute; inset: 0;
+        background: linear-gradient(to bottom, rgba(10, 26, 19, 0.28) 0%, rgba(10, 26, 19, 0) 26%, rgba(10, 26, 19, 0) 55%, rgba(10, 26, 19, 0.72) 100%);
+      }
+      .hero-text {
+        position: relative; z-index: 2;
+        max-width: 880px; margin: -7.5rem auto 0; padding: 0 1.25rem 2.75rem;
+        text-align: center;
+      }
+      .hero-greeting {
+        font-size: 1.05rem; font-weight: 700; letter-spacing: 0.02em;
+        color: var(--gold-soft); margin: 0 0 0.4rem;
+        text-shadow: 0 1px 10px rgba(0,0,0,0.65), 0 0 2px rgba(0,0,0,0.5);
+      }
+      @media (prefers-color-scheme: dark) { .hero-greeting { color: var(--gold); } }
+      .hero h1 {
+        font-family: "Playfair Display", Georgia, serif;
+        font-weight: 900; font-size: clamp(2.6rem, 8.5vw, 4.6rem);
+        line-height: 1.04; margin: 0 0 0.9rem;
+        text-shadow: 0 3px 24px rgba(0,0,0,0.45);
+      }
+      .hero h1 em { font-style: italic; font-weight: 700; color: #f3d98b; }
+      .hero-sub {
+        font-size: clamp(1.02rem, 2.6vw, 1.25rem);
+        max-width: 34rem; margin: 0 auto 1.6rem; color: #efe9d6;
+      }
+      .hero-hint { font-size: 0.98rem; font-weight: 700; color: #efe9d6; margin: 0; }
+      .hero-hint .arrow { display: inline-block; animation: bob 2.2s ease-in-out infinite; }
+      @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+      @media (prefers-reduced-motion: reduce) { .hero-hint .arrow { animation: none; } }
+
+      /* ---------- Layout ---------- */
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 0 1.25rem; }
+      section { padding: 3.2rem 0 0.5rem; }
+      .sec-head { text-align: center; max-width: 40rem; margin: 0 auto 1.9rem; }
+      .sec-head h2 {
+        font-family: "Playfair Display", Georgia, serif; font-weight: 900;
+        font-size: clamp(1.9rem, 5.5vw, 2.7rem); line-height: 1.12; margin: 0 0 0.55rem;
+      }
+      .sec-head p { color: var(--ink-soft); margin: 0; font-size: 1.05rem; }
+      .holly { display: flex; align-items: center; justify-content: center; gap: 0.7rem; margin-bottom: 0.9rem; color: var(--berry); }
+      .holly::before, .holly::after { content: ""; height: 1px; width: 3.2rem; background: var(--line); }
+
+      /* ---------- Village: one continuous scene, houses are hotspots ---------- */
+      .village-scene {
+        position: relative; max-width: 660px; margin: 0 auto;
+        border-radius: 28px; overflow: hidden;
+        border: 1px solid var(--line); box-shadow: var(--shadow);
+        background: #22354f;
+      }
+      .village-scene > img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 2; }
+      .house-hotspot {
+        position: absolute; display: block; text-decoration: none;
+        border-radius: 26px; -webkit-tap-highlight-color: transparent;
+        transition: background 0.2s ease, box-shadow 0.2s ease;
+      }
+      .house-hotspot:hover, .house-hotspot:focus-visible {
+        background: radial-gradient(ellipse at 50% 55%, rgba(243, 217, 139, 0.22), rgba(243, 217, 139, 0) 72%);
+        box-shadow: inset 0 0 0 2.5px rgba(243, 217, 139, 0.85);
+        outline: none;
+      }
+      .hotspot-music    { left: 0;   top: 6%;    width: 50%; height: 16.5%; }
+      .hotspot-library  { left: 36%; top: 22.5%; width: 64%; height: 19%; }
+      .hotspot-picture  { left: 0;   top: 41%;   width: 47%; height: 20%; }
+      .hotspot-fireside { left: 38%; top: 63.5%; width: 62%; height: 23.5%; }
+      .house-sign {
+        position: absolute; bottom: -0.3rem; width: max-content; max-width: 88vw;
+        display: flex; align-items: center; gap: 0.6rem;
+        padding: 0.5rem 0.85rem 0.55rem; color: #fdf9ee;
+        background: linear-gradient(180deg, #55351f, #3c2413);
+        border: 2px solid #c9a24d; border-radius: 10px;
+        box-shadow: 0 10px 22px rgba(10, 20, 30, 0.45), inset 0 0 0 1px rgba(253, 249, 238, 0.18);
+        transition: transform 0.18s ease;
+      }
+      .sign-left  { left: 5%;  transform: rotate(-1.4deg); }
+      .sign-right { right: 4%; transform: rotate(1.4deg); }
+      .house-hotspot:hover .sign-left,  .house-hotspot:focus-visible .sign-left  { transform: rotate(-1.4deg) translateY(-3px); }
+      .house-hotspot:hover .sign-right, .house-hotspot:focus-visible .sign-right { transform: rotate(1.4deg) translateY(-3px); }
+      @media (prefers-reduced-motion: reduce) {
+        .house-hotspot, .house-sign { transition: none; }
+        .house-hotspot:hover .sign-left, .house-hotspot:hover .sign-right { transform: rotate(-1.4deg); }
+        .house-hotspot:hover .sign-right { transform: rotate(1.4deg); }
+      }
+      .house-num {
+        flex: none; width: 1.9rem; height: 1.9rem; display: grid; place-items: center;
+        border-radius: 50%; background: rgba(164, 38, 44, 0.95); color: #fdf9ee;
+        border: 1.5px solid rgba(243, 217, 139, 0.9);
+        font-family: "Playfair Display", Georgia, serif; font-weight: 900; font-size: 1rem;
+      }
+      .sign-text { display: block; line-height: 1.18; }
+      .sign-house {
+        display: block; font-family: "Playfair Display", Georgia, serif;
+        font-weight: 900; font-size: clamp(1.02rem, 4.6vw, 1.3rem); white-space: nowrap;
+      }
+      .sign-what {
+        display: block; font-size: clamp(0.72rem, 3vw, 0.82rem); font-weight: 800;
+        letter-spacing: 0.05em; color: #f3d98b; white-space: nowrap;
+      }
+      .door-icon {
+        width: 52px; height: 52px; border-radius: 14px;
+        background: rgba(253, 249, 238, 0.16);
+        display: grid; place-items: center; margin-bottom: 0.7rem;
+      }
+      .door-icon svg { width: 30px; height: 30px; }
+      /* ---------- Journey & Mass ---------- */
+      .journey { display: grid; gap: 1.2rem; grid-template-columns: 1fr; align-items: start; }
+      @media (min-width: 860px) { .journey { grid-template-columns: 1.12fr 1fr; } }
+      .map-card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        overflow: hidden; box-shadow: var(--shadow); margin: 0;
+      }
+      .map-card svg { display:block; width:100%; height:auto; }
+      .trip-layout{ display:grid; gap:1.1rem; grid-template-columns:1fr; align-items:start; }
+      @media(min-width:860px){ .trip-layout{ grid-template-columns:1.15fr .85fr; } }
+      .trip-panel{ display:grid; gap:.9rem; }
+      .trip-card{
+        background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+        box-shadow:var(--shadow); padding:1.35rem 1.3rem 1.4rem; min-height:220px;
+        display:flex; flex-direction:column; justify-content:center;
+      }
+      .trip-card .kicker{ font-size:.72rem; letter-spacing:.16em; text-transform:uppercase; font-weight:800; color:var(--berry); margin:0 0 .45rem; }
+      @media(prefers-color-scheme:dark){ .trip-card .kicker{ color:var(--gold);} }
+      .trip-card h3{ font-family:"Playfair Display",serif; font-size:1.55rem; line-height:1.1; margin:0 0 .5rem; }
+      .trip-card .miles{ font-weight:800; color:var(--pine); margin:0 0 .5rem; }
+      @media(prefers-color-scheme:dark){ .trip-card .miles{ color:#8fd0b2; } }
+      .trip-card p{ margin:0; color:var(--ink-soft); }
+      .trip-card{ animation:tripFade .45s ease both; }
+      @keyframes tripFade{ from{opacity:.35; transform:translateY(6px);} to{opacity:1; transform:none;} }
+      @media(prefers-reduced-motion:reduce){ .trip-card{ animation:none; } }
+      .trip-dots{ display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; }
+      .trip-dot{ width:44px; height:44px; border-radius:50%; border:2px solid var(--line); background:var(--surface); font-weight:800; cursor:pointer; display:grid; place-items:center; }
+      .trip-dot[aria-current="true"]{ background:var(--berry); color:#fff; border-color:var(--berry); }
+      .trip-controls{ display:flex; gap:.6rem; justify-content:center; flex-wrap:wrap; }
+      .trip-btn{ border:1.5px solid var(--line); background:var(--surface); border-radius:999px; padding:.55rem 1rem; font:inherit; font-weight:800; cursor:pointer; }
+      .map-cam{ will-change:transform; }
+      .car-img{ filter:drop-shadow(0 3px 3px rgba(20,40,25,.35)); }
+      .car-bob{ animation:bobCar 1s ease-in-out infinite; }
+      @keyframes bobCar{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(-1.5px);} }
+      @media(prefers-reduced-motion:reduce){ .car-bob{ animation:none; } }
+      .legs { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
+      .leg {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 1.05rem 1.2rem 1.1rem; box-shadow: var(--shadow);
+      }
+      .leg-route { font-family: "Playfair Display", Georgia, serif; font-weight: 700; font-size: 1.22rem; margin: 0 0 0.15rem; }
+      .leg-miles { font-weight: 800; color: var(--berry); margin: 0 0 0.4rem; font-size: 0.98rem; }
+      @media (prefers-color-scheme: dark) { .leg-miles { color: var(--gold); } }
+      .leg p { margin: 0; color: var(--ink-soft); font-size: 0.97rem; }
+      .trip-total {
+        margin-top: 1.1rem; text-align: center; font-size: 1.05rem;
+        background: var(--surface-2); border: 1px dashed var(--line); border-radius: var(--radius);
+        padding: 1rem 1.2rem;
+      }
+      .trip-total strong { font-family: "Playfair Display", Georgia, serif; font-size: 1.25rem; display: block; margin-bottom: 0.2rem; }
+      .trip-total p { margin: 0; color: var(--ink-soft); }
+      .dalek {
+        margin-top: 1rem; display: flex; gap: 0.9rem; align-items: flex-start;
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 1.05rem 1.2rem; box-shadow: var(--shadow);
+      }
+      .dalek .paw { flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--gold-soft); display: grid; place-items: center; }
+      .dalek .paw svg { width: 24px; height: 24px; }
+      .dalek h3 { font-family: "Playfair Display", Georgia, serif; font-weight: 700; font-size: 1.2rem; margin: 0 0 0.25rem; }
+      .dalek p { margin: 0; color: var(--ink-soft); font-size: 0.97rem; }
+
+      .mass-card {
+        background: var(--pine-deep); color: #efe9d6; border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 2.2rem 1.6rem; text-align: center;
+        max-width: 46rem; margin: 0 auto; position: relative; overflow: hidden;
+      }
+      .mass-card h2 {
+        font-family: "Playfair Display", Georgia, serif; font-weight: 900;
+        font-size: clamp(1.8rem, 5vw, 2.4rem); margin: 0 0 0.6rem; color: #fdf9ee; line-height: 1.12;
+      }
+      .mass-card > p { max-width: 34rem; margin: 0 auto 1.3rem; font-size: 1.03rem; }
+      .mass-details { display: flex; flex-wrap: wrap; gap: 0.55rem; justify-content: center; margin: 0 0 1.3rem; }
+      .mass-chip {
+        background: rgba(253, 249, 238, 0.1); border: 1px solid rgba(243, 217, 139, 0.45);
+        border-radius: 999px; padding: 0.5rem 1rem; font-weight: 700; font-size: 0.95rem; color: #fdf9ee;
+      }
+      .mass-chip strong { color: #f3d98b; }
+      .mass-photo { margin: 0 0 1.5rem; }
+      .mass-photo img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 1; object-fit: cover; border-radius: 14px; border: 1px solid rgba(243, 217, 139, 0.5); }
+      .mass-photo figcaption { font-size: 0.86rem; color: #cfd8cc; margin-top: 0.55rem; }
+      .mass-note { color: #cfd8cc; font-size: 0.97rem; max-width: 32rem; margin: 0 auto 1.2rem; }
+      .mass-link { color: #f3d98b; font-weight: 800; text-decoration: none; display: inline-block; padding: 0.4rem 0.2rem; min-height: 2.75rem; }
+      .mass-link:hover { text-decoration: underline; }
+
+      /* ---------- Letter — Christmas postcard ---------- */
+      .letter {
+        background: #fffdf4; color: #2b2118;
+        border: 1px solid #d8c9a3; border-radius: 6px;
+        box-shadow: 0 22px 44px rgba(60,40,10,.22), 0 2px 0 rgba(255,255,255,.7) inset;
+        padding: 0; max-width: 46rem; margin: 0 auto; position: relative; overflow: hidden;
+        transform: rotate(-.6deg);
+      }
+      @media (prefers-color-scheme: dark){ .letter{ background:#fdf6d8; } }
+      .letter::before{
+        content:""; position:absolute; inset:0; pointer-events:none; opacity:.5;
+        background: radial-gradient(circle at 15% 20%, rgba(184,134,47,.08), transparent 40%), radial-gradient(circle at 85% 90%, rgba(164,38,44,.06), transparent 40%);
+      }
+      .postcard-top{
+        display:flex; justify-content:space-between; align-items:flex-start; gap:1rem;
+        padding:1.1rem 1.3rem .4rem; position:relative;
+      }
+      .postcard-label{ font-size:.72rem; letter-spacing:.22em; text-transform:uppercase; font-weight:800; color:#a4262c; }
+      .postcard-label small{ display:block; letter-spacing:.08em; text-transform:none; font-weight:700; color:#7a6a4a; margin-top:.2rem; font-size:.82rem; }
+      .stamp-wrap{ position:relative; flex:none; width:118px; height:96px; }
+      .stamp{
+        position:absolute; right:0; top:0; z-index:1; width:84px; height:96px; background:#1d4636; color:#fdf9ee;
+        padding:6px; text-align:center; transform:rotate(3deg);
+        -webkit-mask: radial-gradient(circle at 0 0, transparent 4px, #000 4.5px) 0 0/12px 12px;
+        outline:2px dashed rgba(253,249,238,.85); outline-offset:-5px;
+        display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+      }
+      .stamp b{ font-family:"Playfair Display",serif; font-size:.95rem; line-height:1; }
+      .stamp span{ font-size:.58rem; letter-spacing:.14em; text-transform:uppercase; }
+      .postmark{
+        position:absolute; left:-32px; top:4px; z-index:3; width:84px; height:84px; border:2px solid rgba(40,50,80,.55);
+        border-radius:50%; color:rgba(40,50,80,.7); display:grid; place-items:center; text-align:center;
+        font-size:.47rem; letter-spacing:.07em; font-weight:800; line-height:1.3; transform:rotate(-12deg);
+        background:rgba(255,255,255,.25); padding:0 4px;
+      }
+      .stamp-wrap::before{
+        content:""; position:absolute; left:54px; top:36px; z-index:2; width:42px; height:10px;
+        border-top:2px solid rgba(40,50,80,.35); border-bottom:2px solid rgba(40,50,80,.35);
+        transform:rotate(-12deg); pointer-events:none;
+      }
+      .postcard-body{ display:grid; grid-template-columns:1fr; gap:0; position:relative; padding:.4rem 1.3rem 1.3rem; }
+      @media(min-width:640px){ .postcard-body{ grid-template-columns:1.35fr .85fr; } .postcard-right{ border-left:1px solid #cbbd93; padding-left:1.2rem; margin-left:1.2rem; } }
+      .letter h2 { font-family: "Playfair Display", Georgia, serif; font-weight: 700; font-size: 1.65rem; margin: 0.2rem 0 0.7rem; color:#22302a; }
+      .letter p { margin: 0 0 0.85rem; font-size: 1.02rem; color:#3d3325; }
+      .letter .sign { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-weight: 700; font-size: 1.35rem; margin-top: 1rem; color:#7e1d22; }
+      .postcard-right{ padding-top:.6rem; }
+      .address-label{ font-size:.7rem; letter-spacing:.18em; text-transform:uppercase; font-weight:800; color:#8a7648; margin:0 0 .6rem; }
+      .address-line{ font-family:"Playfair Display",serif; font-size:1.15rem; border-bottom:1px solid #d8c9a3; padding:.45rem 0 .35rem; color:#2b2118; }
+      .address-line.small{ font-family:"Nunito",sans-serif; font-size:.92rem; color:#6b5d3f; }
+      .postcard-foot{ border-top:1px dashed #cbbd93; margin:0 1.3rem 1.2rem; padding-top:.9rem; position:relative; }
+      .letter .verse { color: #5a4a2a; font-style: italic; font-size: 0.95rem; margin:0; }
+      .letter .verse cite { display: block; font-style: normal; font-weight: 700; font-size: 0.82rem; margin-top: 0.3rem; color:#7e1d22; }
+      .airmail{ height:10px; background:repeating-linear-gradient(45deg,#a4262c 0 14px,#fffdf4 14px 28px,#24406b 28px 42px,#fffdf4 42px 56px); }
+
+      /* ---------- Pick sections ---------- */
+      .pick-section { scroll-margin-top: 1.2rem; }
+      .pick-banner {
+        border-radius: var(--radius); color: #fdf9ee; padding: 1.5rem 1.4rem;
+        display: flex; gap: 1.1rem; align-items: center; box-shadow: var(--shadow);
+      }
+      .pick-banner .door-icon { margin: 0; flex: none; width: 60px; height: 60px; }
+      .pick-banner .door-icon svg { width: 34px; height: 34px; }
+      .pick-banner h2 { font-family: "Playfair Display", Georgia, serif; font-weight: 900; font-size: clamp(1.6rem, 5vw, 2.2rem); margin: 0 0 0.25rem; line-height: 1.1; }
+      .pick-banner p { margin: 0; opacity: 0.92; font-size: 1rem; max-width: 36rem; }
+      .banner-playlists { background: linear-gradient(120deg, #a4262c, #6d171c); }
+      .banner-books { background: linear-gradient(120deg, #a97a24, #77550f); }
+      .banner-movies { background: linear-gradient(120deg, #4a3566, #2c1e42); }
+      .banner-series { background: linear-gradient(120deg, #1d5c44, #103a2a); }
+
+      .pick-groups { display: grid; gap: 1rem; margin-top: 1rem; grid-template-columns: 1fr; }
+      @media (min-width: 760px) { .pick-groups { grid-template-columns: repeat(3, 1fr); } }
+      .pick-groups--two { max-width: 46rem; margin-left: auto; margin-right: auto; }
+      @media (min-width: 760px) { .pick-groups--two { grid-template-columns: 1fr 1fr; } }
+      .pick-group {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 1.3rem 1.2rem 1.4rem; text-align: center;
+        display: flex; flex-direction: column; align-items: center;
+      }
+      .pick-group h3 { font-family: "Playfair Display", Georgia, serif; font-weight: 700; font-size: 1.3rem; margin: 0 0 0.2rem; }
+      .pick-group .who { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin: 0 0 1rem; }
+      @media (prefers-color-scheme: light) { .pick-group .who { color: #8f6414; } }
+
+      .gift-btn {
+        background: none; border: none; cursor: pointer; padding: 0.4rem;
+        display: grid; place-items: center; min-height: 3rem;
+      }
+      .gift { width: 92px; height: 92px; position: relative; }
+      .gift .lid {
+        position: absolute; left: 4px; right: 4px; top: 16px; height: 20px; border-radius: 6px;
+        background: var(--berry); transition: transform 0.45s cubic-bezier(.34,1.4,.5,1);
+        z-index: 2;
+      }
+      .gift .box {
+        position: absolute; left: 10px; right: 10px; top: 34px; bottom: 6px; border-radius: 6px;
+        background: var(--berry-deep);
+      }
+      .gift .ribbon-v {
+        position: absolute; top: 16px; bottom: 6px; left: 50%; width: 13px; margin-left: -6.5px;
+        background: var(--gold); z-index: 3; border-radius: 2px;
+      }
+      .gift .bow {
+        position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 4;
+        transition: transform 0.45s cubic-bezier(.34,1.4,.5,1), opacity 0.3s;
+      }
+      .gift .bow svg { width: 40px; height: 22px; display: block; }
+      .gift-btn[aria-expanded="true"] .lid { transform: translate(16px, -14px) rotate(16deg); }
+      .gift-btn[aria-expanded="true"] .bow { transform: translate(calc(-50% + 16px), -16px) rotate(16deg); opacity: 0.95; }
+      .gift-btn[aria-expanded="true"] .ribbon-v { top: 30px; }
+      @media (prefers-reduced-motion: reduce) {
+        .gift .lid, .gift .bow { transition: none; }
+      }
+      .gift-msg { margin: 0.9rem 0 0; color: var(--ink-soft); font-size: 0.98rem; max-width: 15rem; }
+      .gift-msg strong { color: var(--ink); display: block; font-size: 1rem; margin-bottom: 0.15rem; }
+      .tap-hint { font-size: 0.82rem; font-weight: 800; color: var(--berry); letter-spacing: 0.04em; margin-top: 0.55rem; }
+      @media (prefers-color-scheme: dark) { .tap-hint { color: var(--gold); } }
+
+      /* Rendered pick lists (filled in later) */
+      .pick-list { list-style: none; margin: 0.4rem 0 0; padding: 0; text-align: left; width: 100%; }
+      .pick-list li { padding: 0.45rem 0; }
+      .pick-list .pick-title { font-weight: 800; display: block; }
+      .pick-list .pick-note { color: var(--ink-soft); font-size: 0.92rem; display: block; }
+      .pick-card {
+        display: block; text-decoration: none; background: var(--surface-2);
+        border: 1.5px solid var(--line); border-radius: 16px; padding: 1rem 1.05rem;
+        transition: transform 0.18s ease, border-color 0.18s ease;
+      }
+      .pick-card:hover { transform: translateY(-2px); border-color: var(--berry); }
+      @media (prefers-reduced-motion: reduce) { .pick-card:hover { transform: none; } }
+      .pick-card .pick-title { font-family: "Playfair Display", Georgia, serif; font-size: 1.3rem; line-height: 1.15; margin-bottom: 0.3rem; }
+      .pick-cta { display: inline-block; margin-top: 0.6rem; font-weight: 800; color: var(--berry); }
+      @media (prefers-color-scheme: dark) { .pick-cta { color: var(--gold); } }
+
+      /* ---------- House interiors ---------- */
+
+      [hidden] { display: none !important; }
+      .house-main { padding-top: 1.4rem; padding-bottom: 0.5rem; }
+      .back-btn {
+        display: inline-flex; align-items: center; gap: 0.4rem;
+        background: var(--surface); color: var(--ink);
+        border: 1.5px solid var(--line); border-radius: 999px;
+        padding: 0.55rem 1.15rem; font: inherit; font-weight: 800; font-size: 0.98rem;
+        cursor: pointer; box-shadow: var(--shadow);
+        transition: transform 0.18s ease, background 0.18s ease;
+      }
+      .back-btn:hover { transform: translateY(-2px); background: var(--surface-2); }
+      @media (prefers-reduced-motion: reduce) { .back-btn:hover { transform: none; } }
+      .room {
+        margin: 1.1rem 0 0; position: relative; border-radius: var(--radius); overflow: hidden;
+        box-shadow: var(--shadow); border: 1px solid var(--line); background: var(--pine-deep);
+      }
+      .room img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; }
+      .room-sign {
+        position: absolute; left: 0; right: 0; bottom: 0;
+        padding: 2.6rem 1.4rem 1.15rem;
+        background: linear-gradient(to top, rgba(10, 26, 19, 0.84), rgba(10, 26, 19, 0));
+        color: #fdf9ee;
+      }
+      .room-house { display: block; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #f3d98b; }
+      .room-title { display: block; font-weight: 900; font-size: clamp(1.9rem, 6vw, 3rem); line-height: 1.05; }
+      .room-inside {
+        font-family: "Playfair Display", Georgia, serif; font-style: italic;
+        font-size: clamp(1.08rem, 2.6vw, 1.3rem); line-height: 1.5;
+        text-align: center; max-width: 40rem; margin: 1.6rem auto 1.9rem;
+      }
+      .pick-banner h1 { font-family: "Playfair Display", Georgia, serif; font-weight: 900; font-size: clamp(1.6rem, 5vw, 2.2rem); margin: 0 0 0.25rem; line-height: 1.1; }
+      .pick-banner h1:focus { outline: none; }
+      .house-nav { margin-top: 2.2rem; text-align: center; }
+      .house-nav-label { color: var(--ink-soft); font-weight: 700; margin: 0 0 0.8rem; }
+      .house-nav-links { display: flex; flex-wrap: wrap; gap: 0.55rem; justify-content: center; margin-bottom: 1.4rem; }
+      .house-chip {
+        background: var(--surface); color: var(--ink); border: 1.5px solid var(--line);
+        border-radius: 999px; padding: 0.55rem 1.05rem; font: inherit; font-weight: 700; font-size: 0.95rem;
+        cursor: pointer; box-shadow: var(--shadow);
+        transition: transform 0.18s ease, background 0.18s ease;
+      }
+      .house-chip:hover { transform: translateY(-2px); background: var(--surface-2); }
+      @media (prefers-reduced-motion: reduce) { .house-chip:hover { transform: none; } }
+
+      /* ---------- Music House: vinyl shelf + in-page player ---------- */
+      .player-deck {
+        margin-top: 1rem; border-radius: var(--radius); overflow: hidden;
+        background: linear-gradient(150deg, #33200f, #1c1108 60%, #140c05);
+        color: #fdf9ee; box-shadow: var(--shadow);
+        border: 1px solid rgba(243, 217, 139, 0.35);
+        display: grid; grid-template-columns: minmax(0, 1fr); gap: 0;
+      }
+      .player-deck > * { min-width: 0; }
+      @media (min-width: 820px) { .player-deck { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); } }
+      .player-deck { scroll-margin-top: 0.8rem; }
+      .player-screen { position: relative; aspect-ratio: 16 / 9; background: #0a0603; }
+      .player-screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+      .player-hint { margin: 0.9rem 0 0; color: #f3d98b; font-weight: 700; font-size: 0.94rem; }
+      .player-idle {
+        position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
+        padding: 1.2rem; gap: 0.4rem; align-content: center;
+        background: radial-gradient(circle at 50% 42%, rgba(243,217,139,.14), transparent 55%);
+      }
+      .player-idle .vinyl { width: 118px; }
+      .player-idle p { margin: 0.35rem 0 0; font-weight: 700; color: #efe9d6; }
+      .player-idle small { color: #cfc4a8; font-size: 0.88rem; }
+      .player-info { padding: 1.25rem 1.3rem 1.35rem; display: flex; flex-direction: column; justify-content: center; }
+      .np-kicker { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #f3d98b; margin: 0 0 0.4rem; }
+      .np-title { font-family: "Playfair Display", Georgia, serif; font-weight: 900; font-size: clamp(1.35rem, 4.5vw, 1.8rem); line-height: 1.12; margin: 0 0 0.25rem; }
+      .np-artist { margin: 0 0 1rem; color: #e4dcc4; font-weight: 700; }
+      .player-controls { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: center; }
+      .pctl {
+        border: 1.5px solid rgba(243,217,139,.55); background: rgba(253,249,238,.08); color: #fdf9ee;
+        border-radius: 999px; padding: 0.55rem 1.05rem; font: inherit; font-weight: 800; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 0.4rem; text-decoration: none;
+      }
+      .pctl:hover { background: rgba(253,249,238,.18); }
+      .pctl[disabled] { opacity: 0.45; cursor: default; }
+      .player-fallback { margin: 0.9rem 0 0; color: #f3d98b; font-weight: 700; font-size: 0.94rem; }
+      .player-fallback a { color: #fdf9ee; }
+      /* YouTube-style progress bar: red fill, scrubber knob, times */
+      .yt-progress-wrap { margin: 0 0 1rem; }
+      .yt-progress {
+        position: relative; height: 22px; cursor: pointer; touch-action: none;
+        display: flex; align-items: center;
+      }
+      .yt-progress::before {
+        content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 4px;
+        transform: translateY(-50%); border-radius: 2px; background: rgba(253,249,238,.28);
+        transition: height 0.12s ease;
+      }
+      .yt-progress:hover::before, .yt-progress.is-scrubbing::before { height: 6px; }
+      .yt-progress-buffer {
+        position: absolute; left: 0; top: 50%; height: 4px; width: 0;
+        transform: translateY(-50%); border-radius: 2px; background: rgba(253,249,238,.45);
+      }
+      .yt-progress-fill {
+        position: absolute; left: 0; top: 50%; height: 4px; width: 0;
+        transform: translateY(-50%); border-radius: 2px; background: #ff0033;
+      }
+      .yt-progress:hover .yt-progress-fill, .yt-progress.is-scrubbing .yt-progress-fill,
+      .yt-progress:hover .yt-progress-buffer, .yt-progress.is-scrubbing .yt-progress-buffer { height: 6px; }
+      .yt-progress-knob {
+        position: absolute; top: 50%; left: 0; width: 13px; height: 13px; border-radius: 50%;
+        background: #ff0033; transform: translate(-50%, -50%) scale(0);
+        transition: transform 0.12s ease; pointer-events: none;
+      }
+      .yt-progress:hover .yt-progress-knob, .yt-progress.is-scrubbing .yt-progress-knob,
+      .yt-progress:focus-visible .yt-progress-knob { transform: translate(-50%, -50%) scale(1); }
+      .yt-times { display: flex; gap: 0.35rem; font-size: 0.86rem; font-weight: 700; color: #e4dcc4; font-variant-numeric: tabular-nums; }
+      .yt-times-sep { opacity: 0.6; }
+      /* Shown when the in-page embed can't start (e.g. YouTube Error 153
+         because the hosting frame strips the referrer) */
+      .player-blocked {
+        position: relative; width: 100%; min-height: 100%; display: grid; align-content: center; justify-items: stretch; text-align: center;
+        padding: 1.2rem; align-content: center; gap: 0.55rem;
+        background: radial-gradient(circle at 50% 40%, rgba(243,217,139,.16), transparent 58%), #140c05;
+      }
+      .player-blocked .vinyl { width: 72px; margin: 0 auto; }
+      .player-blocked p { margin: 0 auto; font-weight: 700; color: #efe9d6; max-width: 26rem; overflow-wrap: break-word; }
+      .player-blocked small { margin: 0 auto; color: #cfc4a8; font-size: 0.88rem; max-width: 26rem; overflow-wrap: break-word; }
+      .player-blocked .blocked-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; justify-content: center; margin-top: 0.35rem; }
+      .blocked-play {
+        border: 0; background: #ff0033; color: #fff; border-radius: 999px;
+        padding: 0.65rem 1.3rem; font: inherit; font-weight: 800; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 0.45rem; text-decoration: none;
+      }
+      .blocked-play:hover { background: #d9002c; }
+      .np-progress {
+        position: absolute; left: 14px; right: 14px; bottom: 3px; height: 3px;
+        border-radius: 2px; background: rgba(253,249,238,.25); overflow: hidden; pointer-events: none;
+      }
+      .np-progress i { display: block; height: 100%; width: 0; background: #ff0033; border-radius: 2px; }
+      .shelf { margin-top: 2.1rem; }
+      .shelf-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1rem; margin-bottom: 0.3rem; }
+      .shelf-head h2 { font-family: "Playfair Display", Georgia, serif; font-weight: 900; font-size: clamp(1.55rem, 5vw, 2.1rem); margin: 0; }
+      .shelf-head .shelf-pl { font-weight: 800; color: var(--berry); }
+      @media (prefers-color-scheme: dark) { .shelf-head .shelf-pl { color: var(--gold); } }
+      .shelf-sub { color: var(--ink-soft); margin: 0 0 1.1rem; }
+      .shelf-sub a { font-weight: 800; color: var(--berry); }
+      @media (prefers-color-scheme: dark) { .shelf-sub a { color: var(--gold); } }
+      .vinyl-grid {
+        list-style: none; margin: 0; padding: 0;
+        display: grid; gap: 0.9rem;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      }
+      @media (min-width: 760px) { .vinyl-grid { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); } }
+      .vinyl-card {
+        width: 100%; height: 100%; text-align: center; cursor: pointer; font: inherit; color: var(--ink);
+        background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px;
+        padding: 1rem 0.7rem 0.95rem; display: flex; flex-direction: column; align-items: center; gap: 0.55rem;
+        transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      }
+      .vinyl-card:hover { transform: translateY(-3px); border-color: var(--gold); box-shadow: var(--shadow); }
+      .vinyl-card.is-current { border-color: var(--berry); box-shadow: 0 0 0 2px var(--berry), var(--shadow); }
+      @media (prefers-reduced-motion: reduce) { .vinyl-card:hover { transform: none; } }
+      .vinyl {
+        position: relative; flex: none; width: min(100%, 150px); aspect-ratio: 1; border-radius: 50%;
+        background:
+          radial-gradient(circle at 34% 28%, rgba(255,255,255,.20), rgba(255,255,255,0) 42%),
+          repeating-radial-gradient(circle, #141414 0 2px, #262626 2px 4px);
+        box-shadow: 0 12px 24px rgba(10, 18, 14, 0.38), inset 0 0 0 1px rgba(255,255,255,.08);
+      }
+      .vinyl::before {
+        content: ""; position: absolute; inset: 4%; border-radius: 50%;
+        background: conic-gradient(from 210deg, transparent 0deg, rgba(255,255,255,.13) 28deg, transparent 62deg, transparent 180deg, rgba(255,255,255,.09) 208deg, transparent 242deg);
+      }
+      .vinyl-label {
+        position: absolute; inset: 28.5%; border-radius: 50%;
+        background: var(--label, #a4262c); color: #fdf9ee;
+        display: grid; place-items: center; text-align: center; padding: 12% 10%;
+        box-shadow: inset 0 0 0 2px rgba(253,249,238,.35);
+      }
+      .vinyl-label span {
+        font-family: "Playfair Display", Georgia, serif; font-weight: 700;
+        font-size: 0.56rem; line-height: 1.18; display: -webkit-box;
+        -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+      }
+      .vinyl-label::after {
+        content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px;
+        transform: translate(-50%, -50%); border-radius: 50%;
+        background: #1c1108; box-shadow: 0 0 0 1.5px rgba(243,217,139,.8);
+      }
+      .vinyl-card.is-playing .vinyl, .np-bar.is-playing .vinyl { animation: vinylSpin 3.8s linear infinite; }
+      .vinyl-card.is-paused .vinyl, .np-bar.is-paused .vinyl { animation: vinylSpin 3.8s linear infinite paused; }
+      @keyframes vinylSpin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) {
+        .vinyl-card.is-playing .vinyl, .vinyl-card.is-paused .vinyl,
+        .np-bar.is-playing .vinyl, .np-bar.is-paused .vinyl { animation: none; }
+      }
+      .vinyl-title { font-weight: 800; line-height: 1.25; font-size: 0.98rem; }
+      .vinyl-artist { color: var(--ink-soft); font-size: 0.88rem; font-weight: 700; margin-top: -0.35rem; }
+      .vinyl-badge {
+        display: none; align-items: center; gap: 0.4rem; margin-top: auto;
+        font-size: 0.74rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--berry);
+      }
+      @media (prefers-color-scheme: dark) { .vinyl-badge { color: var(--gold); } }
+      .vinyl-card.is-current .vinyl-badge { display: inline-flex; }
+      .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+      .eq i { width: 3px; background: currentColor; border-radius: 2px; height: 5px; }
+      .is-playing .eq i { animation: eqBounce 0.9s ease-in-out infinite; }
+      .is-playing .eq i:nth-child(2) { animation-delay: 0.25s; }
+      .is-playing .eq i:nth-child(3) { animation-delay: 0.5s; }
+      @keyframes eqBounce { 0%, 100% { height: 4px; } 50% { height: 12px; } }
+      @media (prefers-reduced-motion: reduce) { .is-playing .eq i { animation: none; height: 8px; } }
+      .np-bar {
+        position: fixed; left: 50%; transform: translateX(-50%); z-index: 45;
+        bottom: calc(0.7rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        width: min(700px, calc(100% - 1.2rem));
+        background: linear-gradient(150deg, #33200f, #1c1108); color: #fdf9ee;
+        border: 1px solid rgba(243,217,139,.45); border-radius: 999px;
+        box-shadow: 0 18px 40px rgba(0,0,0,.4);
+        display: flex; align-items: center; gap: 0.7rem; padding: 0.45rem 0.55rem 0.45rem 0.5rem;
+      }
+      .np-bar .vinyl { width: 46px; }
+      .np-bar .vinyl-label span { display: none; }
+      .np-bar-text { flex: 1; min-width: 0; line-height: 1.2; }
+      .np-bar-title {
+        font-weight: 800; line-height: 1.18; display: -webkit-box;
+        -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      }
+      .np-bar-artist { display: block; font-size: 0.82rem; color: #e4dcc4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .np-btn {
+        flex: none; width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
+        border: 1.5px solid rgba(243,217,139,.55); background: rgba(253,249,238,.08); color: #fdf9ee;
+        font-size: 1rem; display: grid; place-items: center; padding: 0;
+      }
+      .np-btn:hover { background: rgba(253,249,238,.18); }
+
+      /* ---------- Footer ---------- */
+      footer {
+        margin-top: 3.6rem; background: var(--pine-deep); color: #efe9d6;
+        padding: 2.6rem 1.25rem calc(2.6rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        text-align: center;
+      }
+      footer .big { font-family: "Playfair Display", Georgia, serif; font-weight: 900; font-size: clamp(1.7rem, 5vw, 2.3rem); margin: 0 0 0.5rem; color: #fdf9ee; }
+      footer p { margin: 0.25rem 0; color: #cfd8cc; }
+      footer .names { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-size: 1.2rem; color: #f3d98b; margin-top: 0.9rem; }
+    </style>
+  </head>
+  <body>
+    <canvas id="snow" aria-hidden="true"></canvas>
+
+    <div id="village-view">
+    <header class="hero">
+      <div class="hero-img-wrap">
+        <img src="" data-vimg="0" alt="A storybook Christmas village at dusk — snow-dusted mission-style cottages, a small church, and a tall decorated tree glowing in the square" width="2352" height="1008" />
+      </div>
+      <div class="hero-text">
+        <p class="hero-greeting">From our home to yours · Christmas 2026</p>
+        <h1>Christmas with<br />the <em>Carbajals</em></h1>
+        <p class="hero-sub">A little something from Franco &amp; Vikki to the families we love — the songs, stories, and screens that fill our home this time of year, gathered in one snowy little village.</p>
+        <p class="hero-hint">Tap a house in the village to step inside <span class="arrow" aria-hidden="true">↓</span></p>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section id="village-scene" aria-labelledby="village-h">
+        <div class="sec-head">
+          <div class="holly" aria-hidden="true">
+            <svg width="26" height="18" viewBox="0 0 26 18" fill="none"><path d="M1 9c4-5 8-6 12-2C9 12 5 13 1 9Z" fill="#2c5f4a"/><circle cx="15" cy="10" r="3.2" fill="currentColor"/><circle cx="20" cy="7" r="2.6" fill="currentColor"/><circle cx="20.5" cy="13" r="2.4" fill="currentColor"/></svg>
+          </div>
+          <h2 id="village-h">Stroll the village</h2>
+          <p>Follow the snowy path through our little village — the Music House first, then the Library Cottage, the Picture House, and the Fireside Lodge. Tap a house right in the scene to step inside.</p>
+        </div>
+        <nav class="village-scene" aria-label="Village houses — tap a house in the scene to step inside">
+          <img src="" data-vimg="1" alt="One storybook Christmas village scene at dusk: a snowy cobblestone path winds down past the red Music House with a treble clef on its gable, the golden Library Cottage with bookshelves in its window, the plum Picture House with a glowing cinema marquee, and the green Fireside Lodge with a fire in its window, pine trees and falling snow all around" width="1120" height="2240" />
+          <a class="house-hotspot hotspot-music" href="#playlists" aria-label="Step inside the Music House — Christmas Playlists">
+            <span class="house-sign sign-left"><span class="house-num" aria-hidden="true">1</span><span class="sign-text"><span class="sign-house">The Music House</span><span class="sign-what">Christmas Playlists · tap to step inside →</span></span></span>
+          </a>
+          <a class="house-hotspot hotspot-library" href="#books" aria-label="Step inside the Library Cottage — Our Bookshelf">
+            <span class="house-sign sign-right"><span class="house-num" aria-hidden="true">2</span><span class="sign-text"><span class="sign-house">The Library Cottage</span><span class="sign-what">Our Bookshelf · tap to step inside →</span></span></span>
+          </a>
+          <a class="house-hotspot hotspot-picture" href="#movies" aria-label="Step inside the Picture House — Movie Night">
+            <span class="house-sign sign-left"><span class="house-num" aria-hidden="true">3</span><span class="sign-text"><span class="sign-house">The Picture House</span><span class="sign-what">Movie Night · tap to step inside →</span></span></span>
+          </a>
+          <a class="house-hotspot hotspot-fireside" href="#series" aria-label="Step inside the Fireside Lodge — TV Favorites">
+            <span class="house-sign sign-right"><span class="house-num" aria-hidden="true">4</span><span class="sign-text"><span class="sign-house">The Fireside Lodge</span><span class="sign-what">TV Favorites · tap to step inside →</span></span></span>
+          </a>
+        </nav>
+      </section>
+
+      <section aria-labelledby="letter-h">
+        <div class="letter" role="img" aria-label="A Christmas postcard from Franco and Vikki Carbajal in San Antonio to their family">
+          <div class="airmail" aria-hidden="true"></div>
+          <div class="postcard-top">
+            <p class="postcard-label">Postcard · Greetings from San Antonio<small>Christmas 2026 — wish you were here, so we're coming to you</small></p>
+            <div class="stamp-wrap" aria-hidden="true">
+              <div class="postmark">SAN ANTONIO<br>TX<br>DEC 2026</div>
+              <div class="stamp"><span>★ Merry ★</span><b>Christmas</b><span>25 · USA</span><span style="font-size:1rem;">✦</span></div>
+            </div>
+          </div>
+          <div class="postcard-body">
+            <div>
+              <h2 id="letter-h">Dear family,</h2>
+              <p>Thank you for scanning the little code in your gift bag — it led you here, to a small corner of our home. Inside this village you'll find the music we play, the books we love, and the movies and shows we return to every Christmas, each of us sharing our own favorites and the ones we love together.</p>
+              <p>May your home be filled with love, laughter, peace, and God's blessings this Christmas — and may at least one of our picks find a place in yours.</p>
+              <p class="sign">With all our love,<br>Franco &amp; Vikki</p>
+            </div>
+            <div class="postcard-right" aria-hidden="true">
+              <p class="address-label">To</p>
+              <p class="address-line">Our Dear Family</p>
+              <p class="address-line">Irving &amp; Hugo</p>
+              <p class="address-line small">With love — and Dalek in the back seat</p>
+              <p class="address-label" style="margin-top:1.2rem;">From</p>
+              <p class="address-line small">Franco &amp; Vikki Carbajal<br>San Antonio, Texas</p>
+            </div>
+          </div>
+          <div class="postcard-foot">
+            <p class="verse">“For a child is born to us, a son is given to us; upon his shoulder dominion rests. They name him Wonder-Counselor, God-Hero, Father-Forever, Prince of Peace.”<cite>— Isaiah 9:5</cite></p>
+          </div>
+          <div class="airmail" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="journey-h">
+        <div class="sec-head">
+          <div class="holly" aria-hidden="true">
+            <svg width="26" height="18" viewBox="0 0 26 18" fill="none"><path d="M1 9c4-5 8-6 12-2C9 12 5 13 1 9Z" fill="#2c5f4a"/><circle cx="15" cy="10" r="3.2" fill="currentColor"/><circle cx="20" cy="7" r="2.6" fill="currentColor"/><circle cx="20.5" cy="13" r="2.4" fill="currentColor"/></svg>
+          </div>
+          <h2 id="journey-h">The great Carbajal Christmas road trip</h2>
+          <p>This Christmas, we're coming to you — one big loop from our home in San Antonio to family in Irving and Hugo, and back again.</p>
+        </div>
+        <div class="trip-layout">
+          <figure class="map-card" style="margin:0;">
+            <!-- General, storybook map — intentionally simple, not to scale in detail -->
+            <svg id="tripMap" viewBox="0 0 620 540" role="img" aria-label="An illustrated map of Texas and Oklahoma showing Dalek in a car traveling from San Antonio, stopping at Buc-ee's in Hillsboro, then on to Irving and Hugo, Oklahoma, and back to San Antonio">
+              <rect width="620" height="540" fill="#eef3e6"/>
+              <rect width="620" height="540" fill="url(#paperDots)" opacity=".35"/>
+              <g class="map-cam" id="mapCam">
+              <defs>
+                <pattern id="paperDots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.2" fill="#cbd8bf"/></pattern>
+              </defs>
+              <!-- Texas & Oklahoma, drawn to follow the real map -->
+              <path d="M196 52 L330 52 L330 136 L361 149 L392 167 L419 162 L455 176 L481 169 L526 171 L562 173 L595 182 L597 224 L584 255 L602 295 L595 330 L604 352 L557 370 L535 388 L511 399 L462 425 L448 438 L455 476 L457 513 L442 518 L409 511 L353 449 L308 397 L291 368 L262 348 L202 385 L137 359 L90 313 L47 261 L47 251 L196 251 Z" fill="#dce8cf" stroke="#9db38c" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M196 30 L570 30 L570 52 L570 92 L580 136 L579 162 L526 171 L481 169 L455 176 L419 162 L392 167 L361 149 L330 136 L330 52 L196 52 Z" fill="#f3e6c8" stroke="#c9b078" stroke-width="2" stroke-linejoin="round"/>
+              <text x="225" y="315" font-family="Nunito,sans-serif" font-size="22" font-weight="800" letter-spacing="4" fill="#7a9270">TEXAS</text>
+              <text x="408" y="92" font-family="Nunito,sans-serif" font-size="15" font-weight="800" letter-spacing="3" fill="#a68d4f">OKLAHOMA</text>
+              <text x="498" y="472" font-family="Nunito,sans-serif" font-size="11" font-weight="700" letter-spacing="2" fill="#7d9db5">GULF OF MEXICO</text>
+              <!-- Decorative trees / hills -->
+              <g fill="#7fa37a" opacity=".8"><circle cx="140" cy="320" r="12"/><circle cx="250" cy="95" r="9"/><circle cx="415" cy="478" r="10"/><circle cx="520" cy="95" r="11"/></g>
+              <!-- Route segments -->
+              <path id="seg1" d="M397 364 C420 320 445 285 458 250 C462 238 464 226 466 215" fill="none" stroke="#a4262c" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 12"/>
+              <path id="seg2" d="M466 215 C490 195 512 178 530 162" fill="none" stroke="#a4262c" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 12"/>
+              <path id="seg3" d="M530 162 C440 175 330 215 320 275 C315 312 350 345 397 364" fill="none" stroke="#1d4636" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 12" opacity=".85"/>
+              <!-- Invisible sub-segments so the car can pause at Buc-ee's -->
+              <path id="seg1a" d="M397 364 C420 320 445 285 458 250" fill="none" stroke="none"/>
+              <path id="seg1b" d="M458 250 C462 238 464 226 466 215" fill="none" stroke="none"/>
+              <!-- City pins -->
+              <g font-family="Nunito,sans-serif" font-weight="800">
+                <g id="pin-satx"><circle cx="397" cy="364" r="14" fill="#fff" stroke="#a4262c" stroke-width="4"/><circle cx="397" cy="364" r="5" fill="#a4262c"/><text x="397" y="398" text-anchor="middle" font-size="16" fill="#22302a">San Antonio</text><text x="397" y="416" text-anchor="middle" font-size="11" fill="#6b7a6e">HOME · START &amp; FINISH</text></g>
+                <g id="pin-bucees"><circle cx="458" cy="250" r="11" fill="#fff" stroke="#b8862f" stroke-width="3.5"/><circle cx="453.5" cy="245.5" r="2.2" fill="#8a5a33"/><circle cx="462.5" cy="245.5" r="2.2" fill="#8a5a33"/><circle cx="458" cy="251" r="6" fill="#8a5a33"/><path d="M452.5 247.5 A6 6 0 0 1 463.5 247.5 Z" fill="#a4262c"/><circle cx="455.8" cy="249.5" r="0.9" fill="#2a1a0e"/><circle cx="460.2" cy="249.5" r="0.9" fill="#2a1a0e"/><ellipse cx="458" cy="253.5" rx="3.4" ry="2.4" fill="#d9b98c"/><ellipse cx="458" cy="252" rx="1.6" ry="1.1" fill="#3a2415"/><rect x="456.9" y="254.8" width="2.2" height="2" fill="#fff"/><text x="442" y="247" text-anchor="end" font-size="13.5" fill="#22302a">Buc-ee's</text><text x="442" y="262" text-anchor="end" font-size="10" fill="#6b7a6e">HILLSBORO</text></g>
+                <g id="pin-irving"><circle cx="466" cy="215" r="14" fill="#fff" stroke="#b8862f" stroke-width="4"/><circle cx="466" cy="215" r="5" fill="#b8862f"/><text x="466" y="192" text-anchor="middle" font-size="16" fill="#22302a">Irving</text></g>
+                <g id="pin-hugo"><circle cx="530" cy="162" r="14" fill="#fff" stroke="#4a3566" stroke-width="4"/><circle cx="530" cy="162" r="5" fill="#4a3566"/><text x="530" y="138" text-anchor="middle" font-size="16" fill="#22302a">Hugo, OK</text></g>
+              </g>
+              <!-- Exhaust puffs, spawned behind the car only while driving -->
+              <g id="carSmoke" aria-hidden="true"></g>
+              <!-- Dalek in his car — Franco's own illustration of him -->
+              <g id="dalekCar" aria-hidden="true">
+                <g id="carFlip">
+                  <g class="car-bob">
+                    <image class="car-img" data-vimg="2" x="-62" y="-72" width="124" height="90" preserveAspectRatio="xMidYMid meet"/>
+                  </g>
+                </g>
+              </g>
+              </g>
+            </svg>
+            <figcaption style="padding:.7rem 1rem; font-size:.88rem; color:var(--ink-soft);">A simple map of our loop — Dalek drives it below, one stop at a time. Not to scale, just for fun.</figcaption>
+          </figure>
+
+          <div class="trip-panel">
+            <div class="trip-card" id="tripCard" aria-live="polite">
+              <!-- Filled by JS, one card at a time -->
+            </div>
+            <div class="trip-dots" role="tablist" aria-label="Road trip stops" id="tripDots"></div>
+            <div class="trip-controls">
+              <button type="button" class="trip-btn" id="tripPlayBtn">Pause drive</button>
+              <button type="button" class="trip-btn" id="tripReplayBtn">↺ Replay drive</button>
+            </div>
+            <div class="trip-total">
+              <strong>About 835 miles, all told</strong>
+              <p>Roughly 12 hours on the road — and every mile worth it. Dalek is official co-pilot, back-seat supervisor, and chief snack inspector for the whole loop.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="mass-h">
+        <div class="mass-card">
+          <figure class="mass-photo">
+            <img src="" data-vimg="3" alt="St. Ann Catholic Parish in Coppell, Texas — a Spanish Colonial church with twin bell towers, gleaming copper domes, red tile roofs, and a round rose window" width="975" height="325" />
+            <figcaption>St. Ann Catholic Parish, Coppell — we'll see you under the copper dome.</figcaption>
+          </figure>
+          <h2 id="mass-h">Christmas Eve Mass — you're invited</h2>
+          <p>Before the gifts and the gatherings, we'll be at St. Ann's for the Christmas Eve Vigil Mass — and we would love for you to join us. There's no better way to begin Christmas than together, at Mass.</p>
+          <div class="mass-details">
+            <span class="mass-chip">Thursday, <strong>December 24, 2026</strong></span>
+            <span class="mass-chip"><strong>6:00 PM</strong> Vigil Mass · English · Main Church</span>
+            <span class="mass-chip">St. Ann Catholic Parish · 180 Samuel Blvd, Coppell, TX</span>
+          </div>
+          <p class="mass-note">Come a little early — Christmas Eve fills up fast, and we'd love to sit together.</p>
+          <a class="mass-link" href="https://www.stannparish.org/mass-times" target="_blank" rel="noopener">See all of St. Ann's Christmas Mass times →</a>
+        </div>
+      </section>
+
+    </main>
+    </div>
+
+    <div id="house-view" hidden></div>
+
+    <footer>
+      <p class="big">Merry Christmas</p>
+      <p>Christmas Day falls on Friday, December 25, 2026 — we'll be thinking of you.</p>
+      <p class="names">— Franco &amp; Vikki Carbajal · San Antonio, Texas</p>
+    </footer>
+
+    <script src="assets/img0.js"></script>
+    <script src="assets/img1.js"></script>
+    <script src="assets/img2.js"></script>
+    <script src="assets/img3.js"></script>
+    <script src="assets/img4.js"></script>
+    <script src="assets/img5.js"></script>
+    <script src="assets/img6.js"></script>
+    <script src="assets/img7.js"></script>
+    <script>
+      document.querySelectorAll("[data-vimg]").forEach(function(el){
+        var u=window.__VIMG[+el.getAttribute("data-vimg")];
+        if(el.tagName.toLowerCase()==="image"){el.setAttribute("href",u);}else{el.src=u;}
+      });
+    </script>
+    <script>
+      /* ============================================================
+         THE PICKS — Franco adds his and Vikki's favorites here.
+         Each section has up to three groups: franco, vikki, shared
+         (a section's optional "groups" list limits which ones show).
+         A pick is { title, note, url, cta } — url and cta are optional.
+         Empty groups show a wrapped gift until picks are added.
+         ============================================================ */
+      var SECTIONS = [
+        {
+          id: "playlists",
+          house: "The Music House",
+          title: "Christmas Playlists",
+          blurb: "Every song from our two Christmas playlists, pressed onto vinyl. Tap a record and it plays right here — no account, no app, just press play and the season starts.",
+          banner: "banner-playlists",
+          img: window.__VIMG[4],
+          imgAlt: "Inside the Music House: an upright piano and a record player on a wooden table, a guitar resting by shelves of vinyl records, garlands and string lights overhead, and snow falling outside the big frosted window",
+          inside: "You've stepped into the Music House — piano by the wall, records on the shelf, and the record player already turning. This is where our December sounds live.",
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fdf9ee" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+          groups: ["franco", "vikki"],
+          picks: {
+            franco: [{ title: "Christmas 2026", note: "Franco's Christmas playlist on YouTube Music — tap to listen.", url: "https://music.youtube.com/playlist?list=PLE18gSWjRyA0&si=oDRdtxBnje89SPLX&drli=1", cta: "Listen on YouTube Music →" }],
+            vikki: [{ title: "Christmas Remix", note: "Vikki's Christmas playlist on YouTube Music — tap to listen.", url: "https://music.youtube.com/playlist?list=PLbnQtF6Zjr_o&si=RMez0Q2ymu0Fopy_&drli=1", cta: "Listen on YouTube Music →" }]
+          }
+        },
+        {
+          id: "books",
+          house: "The Library Cottage",
+          title: "Our Bookshelf",
+          blurb: "For the quiet hours — early mornings, late nights, and that still stretch between Christmas and the New Year.",
+          banner: "banner-books",
+          img: window.__VIMG[5],
+          imgAlt: "Inside the Library Cottage: floor-to-ceiling shelves of old books, a reading armchair draped with a knitted blanket, a steaming cup of tea on the side table, and snow falling outside the round frosted window",
+          inside: "You've stepped into the Library Cottage — shelves clear to the ceiling, a chair waiting by the lamp, and tea steaming on the side table. This is where our favorite stories live.",
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fdf9ee" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+          picks: { franco: [], vikki: [], shared: [] }
+        },
+        {
+          id: "movies",
+          house: "The Picture House",
+          title: "Movie Night",
+          blurb: "Blankets out, lights low, hot drinks in hand. These are the films that mean Christmas is really here.",
+          banner: "banner-movies",
+          img: window.__VIMG[6],
+          imgAlt: "Inside the Picture House: two rows of red velvet cinema seats facing a big glowing screen framed with marquee bulbs and showing a snowy little village, a bucket of popcorn on one seat, and a small Christmas tree in the corner",
+          inside: "You've stepped into the Picture House — velvet seats, marquee lights, and the screen already glowing. This is where our December movie nights live.",
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fdf9ee" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20M7 4v5M17 4v5"/></svg>',
+          picks: { franco: [], vikki: [], shared: [] }
+        },
+        {
+          id: "series",
+          house: "The Fireside Lodge",
+          title: "TV Favorites",
+          blurb: "The shows we settle in with by the fire — comforting, funny, and impossible to watch just one of.",
+          banner: "banner-series",
+          img: window.__VIMG[7],
+          imgAlt: "Inside the Fireside Lodge: a stone fireplace with a crackling fire and stockings hanging from the mantel, plaid armchairs and mugs of hot cocoa around a wooden table, a television on the green wall, and snow falling outside the window",
+          inside: "You've stepped into the Fireside Lodge — fire crackling, cocoa on the table, and the two best seats in the village saved for you. This is where our favorite shows live.",
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fdf9ee" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="m17 2-5 5-5-5"/></svg>',
+          picks: { franco: [], vikki: [], shared: [] }
+        }
+      ];
+
+      var GROUPS = [
+        { key: "franco", name: "Franco's Picks", who: "From Franco" },
+        { key: "vikki", name: "Vikki's Picks", who: "From Vikki" },
+        { key: "shared", name: "Shared Favorites", who: "From both of us" }
+      ];
+
+      /* ---------- Music House vinyl shelf ----------
+         Every track from Franco's "Christmas 2026" and Vikki's
+         "Christmas Remix" playlists, as its own record. Tapping a
+         record plays that exact track in the in-page player above
+         the shelf — no YouTube Music account needed. */
+      var PLAYLISTS = [
+        {
+          key: "franco", name: "Franco's Picks", playlist: "Christmas 2026",
+          url: "https://music.youtube.com/playlist?list=PLE18gSWjRyA0&si=oDRdtxBnje89SPLX&drli=1",
+          tracks: [
+            ["Imperial March x Carol of the Bells", "Samuel Kim", "kaWJ430LIC0"],
+            ["Dona Nobis Pacem", "Bengt Rosén", "OSdGW_HBrLE"],
+            ["It's Beginning to Look a Lot like Christmas", "Michael Bublé", "EVctSiqceA0"],
+            ["Mary, Did You Know?", "Pentatonix", "xyTlsLakoCU"],
+            ["Silent Night", "MIRA", "-6sBsan6Od4"],
+            ["Mele Kalikimaka (Merry Christmas)", "Bing Crosby", "BtdEufWBDo8"],
+            ["Let It Snow! Let It Snow! Let It Snow!", "Brett Eldredge feat. Meghan Trainor", "X3LAE0-xJQg"],
+            ["Believe", "Josh Groban", "0f-DI8blKX8"],
+            ["White Christmas", "Andrea Bocelli", "-xekLJsa6Oo"],
+            ["Angels We Have Heard On High", "Andrea Bocelli", "aN73no1jFAg"],
+            ["Santa Claus Is Coming To Town", "Andrea Bocelli", "jz8-L-TLsQc"],
+            ["The Christmas Song", "Andrea Bocelli", "lyeSpccuAqY"],
+            ["The Lord's Prayer", "Andrea Bocelli", "dLWbvRMbxUI"],
+            ["What Child Is This", "Andrea Bocelli", "3cuQbIIXYzs"],
+            ["Adeste Fidelis", "Andrea Bocelli", "YKNYevYetz8"],
+            ["O Tannenbaum", "Andrea Bocelli", "MQHYZ8uu95Y"],
+            ["Jingle Bells", "Andrea Bocelli", "bIN5A7q5CS0"],
+            ["Blue Christmas", "Andrea Bocelli", "H4F2gkcXjIk"],
+            ["Cantique de Noël", "Andrea Bocelli", "ZIyvo2SsWcI"],
+            ["Caro Gesù Bambino", "Andrea Bocelli", "ldqmgXjKnvM"],
+            ["I Believe", "Andrea Bocelli", "KZgKZ2F3g9s"],
+            ["God Bless Us Everyone", "Andrea Bocelli", "L0etzRicU04"],
+            ["Hallelujah", "Andrea Bocelli", "57lvsiuasHE"],
+            ["Happy Xmas (War Is Over)", "John Lennon", "3dCH0-OEAME"]
+          ]
+        },
+        {
+          key: "vikki", name: "Vikki's Picks", playlist: "Christmas Remix",
+          url: "https://music.youtube.com/playlist?list=PLbnQtF6Zjr_o&si=RMez0Q2ymu0Fopy_&drli=1",
+          tracks: [
+            ["O Come O Come Emmanuel", "Tommee Profitt", "PQuq4umpb3Q"],
+            ["Carol of the Bells", "Trans-Siberian Orchestra", "sCabI3MdV9g"],
+            ["Christmas Eve (Sarajevo 12/24)", "Savatage", "Tvxs9jD7fWE"],
+            ["O Holy Night", "Lindsey Stirling", "Dsfyc6sQj8U"],
+            ["Hallelujah", "Pentatonix", "Sc9SyCGobWM"]
+          ]
+        }
+      ];
+      var LABEL_COLORS = ["#a4262c", "#1d5c44", "#b8862f", "#4a3566", "#1f5f6e", "#9c4a1f", "#6d1f3c", "#2c4a7c"];
+
+      var BOW = '<svg viewBox="0 0 40 22" fill="none" stroke="#b8862f" stroke-width="3"><path d="M20 18C12 4 2 4 3 11c1 6 10 6 17 7Zm0 0c8-14 18-14 17-7-1 6-10 6-17 7Z" fill="#e9d9ae"/></svg>';
+
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+
+      function renderPickList(picks) {
+        var html = '<ul class="pick-list">';
+        picks.forEach(function (p) {
+          var inner = '<span class="pick-title">' + esc(p.title) + "</span>";
+          if (p.note) inner += '<span class="pick-note">' + esc(p.note) + "</span>";
+          if (p.url) {
+            inner += '<span class="pick-cta">' + esc(p.cta || "Open →") + "</span>";
+            html += '<li><a class="pick-card" href="' + esc(p.url) + '" target="_blank" rel="noopener">' + inner + "</a></li>";
+          } else {
+            html += "<li>" + inner + "</li>";
+          }
+        });
+        return html + "</ul>";
+      }
+
+      function renderGroup(section, group) {
+        var picks = section.picks[group.key] || [];
+        var inner = '<div class="pick-group"><h3>' + esc(group.name) + '</h3><p class="who">' + esc(group.who) + "</p>";
+        if (picks.length) {
+          inner += renderPickList(picks);
+        } else {
+          inner +=
+            '<button type="button" class="gift-btn" aria-expanded="false" aria-label="Unwrap ' + esc(group.name) + ' in ' + esc(section.title) + '">' +
+              '<span class="gift" aria-hidden="true">' +
+                '<span class="bow">' + BOW + "</span>" +
+                '<span class="lid"></span><span class="box"></span><span class="ribbon-v"></span>' +
+              "</span>" +
+            "</button>" +
+            '<p class="gift-msg" hidden><strong>Still being wrapped</strong>These favorites are being chosen with care — peek back soon and they\'ll be here waiting for you.</p>' +
+            '<span class="tap-hint">Tap the gift to peek</span>';
+        }
+        return inner + "</div>";
+      }
+
+      function vinylDisc(title, color) {
+        return '<span class="vinyl" aria-hidden="true" style="--label:' + color + '">' +
+          '<span class="vinyl-label"><span>' + esc(title) + "</span></span></span>";
+      }
+
+      function renderVinylShelf() {
+        var html =
+          '<div class="player-deck" id="playerDeck">' +
+            '<div class="player-screen" id="playerScreen">' +
+              '<div class="player-idle" id="playerIdle">' +
+                vinylDisc("Christmas with the Carbajals", "#a4262c") +
+                "<p>Pick a record off the shelf</p>" +
+                "<small>Tap any vinyl below and it plays right here in the Music House.</small>" +
+              "</div>" +
+            "</div>" +
+            '<div class="player-info" aria-live="polite">' +
+              '<p class="np-kicker" id="npKicker">The record player</p>' +
+              '<p class="np-title" id="npTitle">Nothing on the turntable yet</p>' +
+              '<p class="np-artist" id="npArtist">Franco\'s and Vikki\'s Christmas records are on the shelves below.</p>' +
+              '<div class="yt-progress-wrap" id="ytProgressWrap" hidden>' +
+                '<div class="yt-progress" id="ytProgress" role="slider" tabindex="0" aria-label="Seek through the track" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0:00 of 0:00">' +
+                  '<div class="yt-progress-buffer" id="ytBuffer"></div>' +
+                  '<div class="yt-progress-fill" id="ytFill"></div>' +
+                  '<div class="yt-progress-knob" id="ytKnob"></div>' +
+                "</div>" +
+                '<div class="yt-times"><span id="ytElapsed">0:00</span><span class="yt-times-sep">/</span><span id="ytDuration">0:00</span></div>' +
+              "</div>" +
+              '<div class="player-controls">' +
+                '<button type="button" class="pctl" data-vinyl-prev disabled aria-label="Previous track">⏮ Prev</button>' +
+                '<button type="button" class="pctl" data-vinyl-toggle disabled aria-label="Play or pause">▶ Play</button>' +
+                '<button type="button" class="pctl" data-vinyl-next disabled aria-label="Next track">Next ⏭</button>' +
+                '<a class="pctl" id="npYoutube" href="#" target="_blank" rel="noopener" hidden>Open on YouTube ↗</a>' +
+              "</div>" +
+              '<p class="player-hint" id="npHint" hidden>If the music doesn\'t start on its own, tap the big ▶ in the player — iPhones sometimes ask for that one extra tap.</p>' +
+            "</div>" +
+          "</div>";
+        PLAYLISTS.forEach(function (pl) {
+          html +=
+            '<section class="shelf" aria-label="' + esc(pl.name) + '">' +
+              '<div class="shelf-head"><h2>' + esc(pl.name) + '</h2><span class="shelf-pl">“' + esc(pl.playlist) + '” · ' + pl.tracks.length + " records</span></div>" +
+              '<p class="shelf-sub">Tap a record to play it here, or <a href="' + esc(pl.url) + '" target="_blank" rel="noopener">open the full playlist on YouTube Music ↗</a>.</p>' +
+              '<ul class="vinyl-grid">';
+          pl.tracks.forEach(function (t, i) {
+            html +=
+              "<li>" +
+                '<button type="button" class="vinyl-card" data-track data-list="' + pl.key + '" data-index="' + i + '" ' +
+                  'aria-label="Play ' + esc(t[0]) + " by " + esc(t[1]) + '">' +
+                  vinylDisc(t[0], LABEL_COLORS[i % LABEL_COLORS.length]) +
+                  '<span class="vinyl-title">' + esc(t[0]) + "</span>" +
+                  '<span class="vinyl-artist">' + esc(t[1]) + "</span>" +
+                  '<span class="vinyl-badge"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="vinyl-badge-text">Now playing</span></span>' +
+                "</button>" +
+              "</li>";
+          });
+          html += "</ul></section>";
+        });
+        html +=
+          '<div class="np-bar" id="npBar" hidden>' +
+            vinylDisc("", "#a4262c") +
+            '<span class="np-bar-text"><span class="np-bar-title" id="npBarTitle"></span><span class="np-bar-artist" id="npBarArtist"></span></span>' +
+            '<button type="button" class="np-btn" data-vinyl-prev aria-label="Previous track">⏮</button>' +
+            '<button type="button" class="np-btn" data-vinyl-toggle aria-label="Play or pause">⏸</button>' +
+            '<button type="button" class="np-btn" data-vinyl-next aria-label="Next track">⏭</button>' +
+            '<span class="np-progress" aria-hidden="true"><i id="npProgressFill"></i></span>' +
+          "</div>";
+        return html;
+      }
+
+      /* ---------- In-page vinyl player (YouTube embed) ----------
+         Playback is started the way iOS Safari requires: the tap on a
+         record synchronously inserts a visible YouTube embed iframe
+         (autoplay=1, playsinline=1) into the player deck, inside that
+         same user gesture, and the deck is scrolled into view.
+         enablejsapi=1 + postMessage gives us real play/pause/ended
+         state, currentTime/duration for the progress bar, and seekTo
+         commands, without loading any external API script.
+
+         Why playback failed on both iPhone and Mac (Dec 2026): every
+         track ID is valid and embeddable (verified via oEmbed), but
+         YouTube now refuses embeds whose request carries no Referer
+         header — "Error 153: Video player configuration error"
+         (verified: both youtube.com and youtube-nocookie.com embeds
+         return 153 with no referrer, and play fine with one; no
+         origin/widget_referrer parameter cures it). This page runs
+         inside a sandboxed host frame, which strips the referrer, so
+         the embed can be dead on arrival through no fault of the
+         track. We therefore (a) use the standard www.youtube.com
+         embed with referrerpolicy="origin" — the best chance of a
+         referrer getting through, and fully working wherever it
+         does — and (b) detect a player that never reports ready and
+         swap the dead screen for a graceful panel whose big button
+         plays that exact track on YouTube. Once blocked is detected,
+         tapping any vinyl opens that track on YouTube directly. */
+      var vinylState = {
+        list: null, index: -1, playing: false, frame: null, endedFrame: null,
+        ready: false, blocked: false, readyTimer: null, stuckTimer: null,
+        wantPlay: false, everPlayed: false,
+        currentTime: 0, duration: 0, loadedFraction: 0, scrubbing: false
+      };
+
+      function playlistByKey(key) {
+        for (var i = 0; i < PLAYLISTS.length; i++) if (PLAYLISTS[i].key === key) return PLAYLISTS[i];
+        return null;
+      }
+
+      function currentTrack() {
+        var pl = playlistByKey(vinylState.list);
+        return pl && vinylState.index >= 0 ? pl.tracks[vinylState.index] : null;
+      }
+
+      function watchUrl() {
+        var track = currentTrack();
+        if (!track) return "#";
+        return "https://www.youtube.com/watch?v=" + track[2] +
+          "&list=" + (vinylState.list === "franco" ? "PLE18gSWjRyA0" : "PLbnQtF6Zjr_o");
+      }
+
+      function fmtTime(sec) {
+        if (!isFinite(sec) || sec < 0) sec = 0;
+        sec = Math.floor(sec);
+        var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+        var mm = h ? (m < 10 ? "0" : "") + m : String(m);
+        return (h ? h + ":" : "") + mm + ":" + (s < 10 ? "0" : "") + s;
+      }
+
+      /* Red YouTube-style progress bar + elapsed/total, in the deck
+         and as a slim line on the sticky mini-player. */
+      function updateProgressUI() {
+        var dur = vinylState.duration, cur = Math.min(vinylState.currentTime, dur || vinylState.currentTime);
+        var pct = dur > 0 ? (cur / dur) * 100 : 0;
+        var fill = document.getElementById("ytFill");
+        var knob = document.getElementById("ytKnob");
+        var buffer = document.getElementById("ytBuffer");
+        var elapsed = document.getElementById("ytElapsed");
+        var total = document.getElementById("ytDuration");
+        var bar = document.getElementById("ytProgress");
+        var mini = document.getElementById("npProgressFill");
+        if (fill) fill.style.width = pct + "%";
+        if (knob) knob.style.left = pct + "%";
+        if (buffer) buffer.style.width = Math.min(100, vinylState.loadedFraction * 100) + "%";
+        if (elapsed) elapsed.textContent = fmtTime(cur);
+        if (total) total.textContent = fmtTime(dur);
+        if (mini) mini.style.width = pct + "%";
+        if (bar) {
+          bar.setAttribute("aria-valuenow", String(Math.round(pct)));
+          bar.setAttribute("aria-valuetext", fmtTime(cur) + " of " + fmtTime(dur));
+        }
+      }
+
+      function resetProgress() {
+        vinylState.currentTime = 0;
+        vinylState.duration = 0;
+        vinylState.loadedFraction = 0;
+        updateProgressUI();
+      }
+
+      function setVinylUI() {
+        var pl = playlistByKey(vinylState.list);
+        var track = pl && vinylState.index >= 0 ? pl.tracks[vinylState.index] : null;
+        document.querySelectorAll("[data-track]").forEach(function (card) {
+          var current = track && card.getAttribute("data-list") === vinylState.list &&
+            Number(card.getAttribute("data-index")) === vinylState.index;
+          card.classList.toggle("is-current", !!current);
+          card.classList.toggle("is-playing", !!current && vinylState.playing);
+          card.classList.toggle("is-paused", !!current && !vinylState.playing);
+          if (current) card.setAttribute("aria-current", "true"); else card.removeAttribute("aria-current");
+          var badge = card.querySelector(".vinyl-badge-text");
+          if (badge && current) badge.textContent = vinylState.playing ? "Now playing" : "Paused";
+        });
+        var bar = document.getElementById("npBar");
+        if (bar) {
+          bar.hidden = !track;
+          bar.classList.toggle("is-playing", !!track && vinylState.playing);
+          bar.classList.toggle("is-paused", !!track && !vinylState.playing);
+        }
+        document.querySelectorAll("[data-vinyl-toggle]").forEach(function (b) {
+          b.disabled = !track;
+          b.textContent = b.classList.contains("np-btn")
+            ? (vinylState.playing ? "⏸" : "▶")
+            : (vinylState.playing ? "⏸ Pause" : "▶ Play");
+        });
+        document.querySelectorAll("[data-vinyl-prev],[data-vinyl-next]").forEach(function (b) { b.disabled = !track; });
+        if (track) {
+          var kicker = document.getElementById("npKicker");
+          var title = document.getElementById("npTitle");
+          var artist = document.getElementById("npArtist");
+          var yt = document.getElementById("npYoutube");
+          var hint = document.getElementById("npHint");
+          if (kicker) kicker.textContent = (vinylState.playing ? "Now playing" : "On the turntable") + " · " + pl.name + " · Track " + (vinylState.index + 1) + " of " + pl.tracks.length;
+          if (title) title.textContent = track[0];
+          if (artist) artist.textContent = track[1];
+          if (yt) { yt.hidden = false; yt.href = watchUrl(); }
+          if (hint) {
+            hint.hidden = false;
+            hint.textContent = vinylState.blocked
+              ? "The in-page player can't start inside this frame, so records open on YouTube instead — same song, one tap."
+              : "If the music doesn't start on its own, tap the big ▶ in the player — some phones ask for that one extra tap.";
+          }
+          var wrap = document.getElementById("ytProgressWrap");
+          /* No dead 0:00/0:00 bar when the embed is blocked — it
+             returns as soon as a player reports real time. */
+          if (wrap) wrap.hidden = vinylState.blocked;
+          updateProgressUI();
+          var bt = document.getElementById("npBarTitle");
+          var ba = document.getElementById("npBarArtist");
+          if (bt) bt.textContent = track[0];
+          if (ba) ba.textContent = track[1] + " · " + pl.name;
+        }
+      }
+
+      /* Insert the embed synchronously — this must stay inside the
+         tap/click handler's call stack for iOS to allow autoplay.
+         Standard www.youtube.com host (the nocookie host behaves the
+         same re Error 153, verified) with referrerpolicy="origin" so
+         a referrer is sent whenever the host frame allows one. */
+      function insertEmbed(track) {
+        var screen = document.getElementById("playerScreen");
+        if (!screen) return;
+        var frame = document.createElement("iframe");
+        var src = "https://www.youtube.com/embed/" + track[2] +
+          "?autoplay=1&playsinline=1&rel=0&enablejsapi=1";
+        if (/^https?:$/.test(location.protocol) && location.origin && location.origin !== "null") {
+          src += "&origin=" + encodeURIComponent(location.origin);
+        }
+        frame.src = src;
+        frame.title = track[0] + " — " + track[1];
+        frame.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share");
+        frame.setAttribute("allowfullscreen", "");
+        frame.setAttribute("referrerpolicy", "origin");
+        frame.addEventListener("load", function () {
+          /* Ask the embed to report state + progress. A player that
+             answers is alive; one that never does is blocked (153). */
+          try {
+            frame.contentWindow.postMessage(JSON.stringify({ event: "listening", id: "carbajal-vinyl" }), "*");
+          } catch (e) { /* handled by the ready timeout below */ }
+        });
+        screen.innerHTML = "";
+        screen.appendChild(frame);
+        vinylState.frame = frame;
+        vinylState.endedFrame = null;
+        vinylState.ready = false;
+        vinylState.everPlayed = false;
+        resetProgress();
+        clearTimeout(vinylState.readyTimer);
+        vinylState.readyTimer = setTimeout(function () {
+          if (vinylState.frame === frame && !vinylState.ready) markEmbedBlocked();
+        }, 7000);
+        /* Franco's Mac symptom: player UI renders, pressing play does
+           nothing. If this track has still never actually played
+           after 12s while the listener wants it playing, rescue them
+           with the YouTube panel instead of a dead player. */
+        clearTimeout(vinylState.stuckTimer);
+        vinylState.stuckTimer = setTimeout(function () {
+          if (vinylState.frame === frame && !vinylState.everPlayed && vinylState.wantPlay) markEmbedBlocked();
+        }, 12000);
+      }
+
+      /* The embed never came alive — replace the dead screen with a
+         graceful panel that plays this exact track on YouTube. */
+      function markEmbedBlocked() {
+        var track = currentTrack();
+        var screen = document.getElementById("playerScreen");
+        if (!track || !screen) return;
+        vinylState.blocked = true;
+        vinylState.playing = false;
+        vinylState.frame = null;
+        clearTimeout(vinylState.readyTimer);
+        clearTimeout(vinylState.stuckTimer);
+        screen.innerHTML =
+          '<div class="player-blocked">' +
+            vinylDisc(track[0], "#a4262c") +
+            "<p>“" + esc(track[0]) + "” is ready — it just can't play inside this frame.</p>" +
+            "<small>YouTube won't start its player here, so this record plays on YouTube instead. Same song, one tap, no account needed.</small>" +
+            '<div class="blocked-actions">' +
+              '<a class="blocked-play" href="' + esc(watchUrl()) + '" target="_blank" rel="noopener">▶ Play on YouTube</a>' +
+              '<button type="button" class="pctl" data-vinyl-retry>Try in-page again</button>' +
+            "</div>" +
+          "</div>";
+        setVinylUI();
+      }
+
+      function playTrack(listKey, index, keepScroll) {
+        var pl = playlistByKey(listKey);
+        if (!pl) return;
+        index = ((index % pl.tracks.length) + pl.tracks.length) % pl.tracks.length;
+        vinylState.list = listKey;
+        vinylState.index = index;
+        if (vinylState.blocked && !keepScroll) {
+          /* In-page playback is known-blocked here: the vinyl tap
+             itself opens that exact track on YouTube (inside the
+             tap gesture, so no popup blocker), and the deck shows
+             the graceful panel for it. */
+          vinylState.playing = false;
+          resetProgress();
+          markEmbedBlocked();
+          window.open(watchUrl(), "_blank", "noopener");
+        } else {
+          /* Don't assume playing: autoplay may be refused, and a
+             wrong "playing" flag makes our Pause button fight the
+             native player. Real state arrives via postMessage. */
+          vinylState.playing = false;
+          vinylState.wantPlay = true;
+          insertEmbed(pl.tracks[index]);
+          setVinylUI();
+        }
+        if (!keepScroll) {
+          var deck = document.getElementById("playerDeck");
+          if (deck) {
+            var r = deck.getBoundingClientRect();
+            if (r.top < 0 || r.bottom > window.innerHeight) {
+              var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+              deck.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+            }
+          }
+        }
+      }
+
+      function vinylCommand(func, args) {
+        if (!vinylState.frame || !vinylState.frame.contentWindow) return false;
+        try {
+          vinylState.frame.contentWindow.postMessage(
+            JSON.stringify({ event: "command", func: func, args: args || [] }), "*");
+          return true;
+        } catch (e) { return false; }
+      }
+
+      function seekVinyl(seconds) {
+        if (!vinylState.duration) return;
+        seconds = Math.max(0, Math.min(seconds, vinylState.duration));
+        vinylState.currentTime = seconds;
+        updateProgressUI();
+        vinylCommand("seekTo", [seconds, true]);
+      }
+
+      function toggleVinyl() {
+        if (!vinylState.list) return;
+        if (vinylState.blocked) { window.open(watchUrl(), "_blank", "noopener"); return; }
+        if (vinylState.frame) {
+          if (vinylState.playing) {
+            vinylCommand("pauseVideo");
+            vinylState.playing = false;
+            vinylState.wantPlay = false;
+          } else {
+            vinylCommand("playVideo");
+            vinylState.wantPlay = true;
+            /* playing flips true only when the embed reports state 1 */
+          }
+          setVinylUI();
+        } else {
+          playTrack(vinylState.list, vinylState.index);
+        }
+      }
+
+      /* Real state + progress from the embed: keeps the spinning
+         vinyl honest, drives the red progress bar, and advances to
+         the next record when a track ends. Any message at all proves
+         the player is alive (not Error-153 blocked). */
+      window.addEventListener("message", function (ev) {
+        if (!vinylState.frame) return;
+        if (typeof ev.origin !== "string" || ev.origin.indexOf("youtube") === -1) return;
+        var data = ev.data;
+        if (typeof data === "string") { try { data = JSON.parse(data); } catch (e) { return; } }
+        if (!data) return;
+        if (!vinylState.ready) {
+          vinylState.ready = true;
+          vinylState.blocked = false;
+          clearTimeout(vinylState.readyTimer);
+          /* Autoplay=1 alone can be ignored when the tap gesture
+             doesn't transfer into the frame; ask once, explicitly. */
+          if (vinylState.wantPlay && !vinylState.everPlayed) vinylCommand("playVideo");
+        }
+        if (data.event === "onError") { markEmbedBlocked(); return; }
+        var state = null;
+        if (data.event === "onStateChange") state = data.info;
+        else if (data.event === "infoDelivery" && data.info) {
+          if (typeof data.info.playerState === "number") state = data.info.playerState;
+          if (typeof data.info.duration === "number" && data.info.duration > 0) vinylState.duration = data.info.duration;
+          if (typeof data.info.currentTime === "number" && !vinylState.scrubbing) vinylState.currentTime = data.info.currentTime;
+          if (typeof data.info.videoLoadedFraction === "number") vinylState.loadedFraction = data.info.videoLoadedFraction;
+          updateProgressUI();
+        }
+        if (state === 1) { vinylState.playing = true; vinylState.everPlayed = true; vinylState.wantPlay = true; clearTimeout(vinylState.stuckTimer); setVinylUI(); }
+        else if (state === 2) { vinylState.playing = false; if (vinylState.everPlayed) vinylState.wantPlay = false; setVinylUI(); }
+        else if (state === 0 && vinylState.endedFrame !== vinylState.frame) {
+          vinylState.endedFrame = vinylState.frame;
+          playTrack(vinylState.list, vinylState.index + 1, true);
+        }
+      });
+
+      /* Smooth the bar between infoDelivery updates while playing. */
+      setInterval(function () {
+        if (vinylState.playing && vinylState.ready && !vinylState.scrubbing && vinylState.duration > 0) {
+          vinylState.currentTime = Math.min(vinylState.duration, vinylState.currentTime + 0.25);
+          updateProgressUI();
+        }
+      }, 250);
+
+      /* Click / drag / keyboard seeking on the progress bar. Bound
+         after each house render, since the deck is re-created. */
+      function bindProgressBar() {
+        var bar = document.getElementById("ytProgress");
+        if (!bar) return;
+        function ratioAt(clientX) {
+          var r = bar.getBoundingClientRect();
+          return Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+        }
+        bar.addEventListener("pointerdown", function (ev) {
+          if (!vinylState.duration) return;
+          vinylState.scrubbing = true;
+          bar.classList.add("is-scrubbing");
+          try { bar.setPointerCapture(ev.pointerId); } catch (e) {}
+          vinylState.currentTime = ratioAt(ev.clientX) * vinylState.duration;
+          updateProgressUI();
+          ev.preventDefault();
+        });
+        bar.addEventListener("pointermove", function (ev) {
+          if (!vinylState.scrubbing) return;
+          vinylState.currentTime = ratioAt(ev.clientX) * vinylState.duration;
+          updateProgressUI();
+        });
+        function endScrub(ev) {
+          if (!vinylState.scrubbing) return;
+          vinylState.scrubbing = false;
+          bar.classList.remove("is-scrubbing");
+          seekVinyl(ratioAt(ev.clientX) * vinylState.duration);
+        }
+        bar.addEventListener("pointerup", endScrub);
+        bar.addEventListener("pointercancel", endScrub);
+        bar.addEventListener("keydown", function (ev) {
+          if (!vinylState.duration) return;
+          if (ev.key === "ArrowRight") { seekVinyl(vinylState.currentTime + 5); ev.preventDefault(); }
+          else if (ev.key === "ArrowLeft") { seekVinyl(vinylState.currentTime - 5); ev.preventDefault(); }
+          else if (ev.key === "Home") { seekVinyl(0); ev.preventDefault(); }
+          else if (ev.key === "End") { seekVinyl(vinylState.duration); ev.preventDefault(); }
+        });
+      }
+
+      function stopVinyl() {
+        clearTimeout(vinylState.readyTimer);
+        clearTimeout(vinylState.stuckTimer);
+        vinylState.wantPlay = false;
+        vinylState.frame = null;
+        vinylState.endedFrame = null;
+        vinylState.list = null;
+        vinylState.index = -1;
+        vinylState.playing = false;
+        vinylState.ready = false;
+        /* blocked is remembered across houses: if the frame strips
+           referrers once, it will again — vinyl taps go straight to
+           YouTube rather than re-waiting on a dead player. */
+        resetProgress();
+      }
+
+      /* ---------- House interiors ----------
+         The village is the home view. Tapping a house card sets the hash — #playlists, #books, #movies,
+         #series — and that house's interior opens as its own view.
+         "Back to the village" clears the hash and returns to the scene. */
+      var villageView = document.getElementById("village-view");
+      var houseView = document.getElementById("house-view");
+      var currentHouse = null;
+      var wantFocus = false;
+
+      function sectionById(id) {
+        for (var i = 0; i < SECTIONS.length; i++) if (SECTIONS[i].id === id) return SECTIONS[i];
+        return null;
+      }
+
+      function renderHouse(s) {
+        stopVinyl();
+        var groups = GROUPS.filter(function (g) { return !s.groups || s.groups.indexOf(g.key) !== -1; });
+        var html =
+          '<main class="wrap house-main">' +
+            '<button type="button" class="back-btn" data-back>← Back to the village</button>' +
+            '<figure class="room">' +
+              '<img src="' + s.img + '" alt="' + esc(s.imgAlt) + '" width="1920" height="1280" />' +
+              '<figcaption class="room-sign">' +
+                '<span class="room-house">' + esc(s.house) + '</span>' +
+                '<span class="room-title serif">' + esc(s.title) + '</span>' +
+              '</figcaption>' +
+            '</figure>' +
+            '<p class="room-inside">' + esc(s.inside) + '</p>' +
+            '<div class="pick-banner ' + s.banner + '">' +
+              '<div class="door-icon" aria-hidden="true">' + s.icon + '</div>' +
+              '<div><h1>' + esc(s.title) + '</h1><p>' + esc(s.blurb) + '</p></div>' +
+            '</div>';
+        if (s.id === "playlists") {
+          html += renderVinylShelf();
+        } else {
+          html += '<div class="pick-groups' + (groups.length === 2 ? " pick-groups--two" : "") + '">';
+          groups.forEach(function (g) { html += renderGroup(s, g); });
+          html += '</div>';
+        }
+        html +=
+          '<div class="house-nav">' +
+            '<button type="button" class="back-btn" data-back>← Back to the village</button>' +
+          '</div>' +
+        '</main>';
+        houseView.innerHTML = html;
+        bindProgressBar();
+      }
+
+      function openHouse(id, focus) {
+        var s = sectionById(id);
+        if (!s) return;
+        renderHouse(s);
+        currentHouse = id;
+        villageView.hidden = true;
+        houseView.hidden = false;
+        document.title = s.title + " · " + s.house + " — Christmas with the Carbajals";
+        window.scrollTo(0, 0);
+        if (focus) {
+          var h = houseView.querySelector("h1");
+          if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+        }
+      }
+
+      function closeHouse() {
+        stopVinyl();
+        currentHouse = null;
+        houseView.hidden = true;
+        houseView.innerHTML = "";
+        villageView.hidden = false;
+        document.title = "Christmas with the Carbajals";
+        var scene = document.getElementById("village-scene");
+        if (scene) scene.scrollIntoView();
+      }
+
+      function route() {
+        var id = (location.hash || "").replace(/^#\/?/, "");
+        if (sectionById(id)) {
+          if (currentHouse !== id) { openHouse(id, wantFocus); }
+        } else if (currentHouse) {
+          closeHouse();
+        }
+        wantFocus = false;
+      }
+
+      document.addEventListener("click", function (ev) {
+        var anchor = ev.target.closest('a[href^="#"]');
+        if (anchor && sectionById(anchor.getAttribute("href").slice(1))) { wantFocus = true; return; }
+
+        var chip = ev.target.closest("[data-house]");
+        if (chip) {
+          var id = chip.getAttribute("data-house");
+          wantFocus = true;
+          if (location.hash === "#" + id) { openHouse(id, true); wantFocus = false; }
+          else { location.hash = id; }
+          return;
+        }
+
+        if (ev.target.closest("[data-back]")) {
+          if (location.hash) {
+            try {
+              history.pushState(null, "", location.pathname + location.search);
+              route();
+            } catch (e) { location.hash = ""; }
+          } else { closeHouse(); }
+          return;
+        }
+
+        var trackCard = ev.target.closest("[data-track]");
+        if (trackCard) {
+          var listKey = trackCard.getAttribute("data-list");
+          var trackIndex = Number(trackCard.getAttribute("data-index"));
+          if (vinylState.list === listKey && vinylState.index === trackIndex) toggleVinyl();
+          else playTrack(listKey, trackIndex);
+          return;
+        }
+        if (ev.target.closest("[data-vinyl-retry]")) {
+          vinylState.blocked = false;
+          playTrack(vinylState.list, vinylState.index);
+          return;
+        }
+        if (ev.target.closest("[data-vinyl-toggle]")) { toggleVinyl(); return; }
+        if (ev.target.closest("[data-vinyl-next]")) { playTrack(vinylState.list, vinylState.index + 1); return; }
+        if (ev.target.closest("[data-vinyl-prev]")) { playTrack(vinylState.list, vinylState.index - 1); return; }
+
+        var giftBtn = ev.target.closest(".gift-btn");
+        if (giftBtn) {
+          var group = giftBtn.closest(".pick-group");
+          var msg = group.querySelector(".gift-msg");
+          var hint = group.querySelector(".tap-hint");
+          var open = giftBtn.getAttribute("aria-expanded") === "true";
+          giftBtn.setAttribute("aria-expanded", String(!open));
+          if (msg) msg.hidden = open;
+          if (hint) hint.textContent = open ? "Tap the gift to peek" : "Tap to wrap it back up";
+        }
+      });
+
+      window.addEventListener("hashchange", route);
+      route();
+
+      /* ---------- Road trip: Dalek drives, one card at a time (3s each) ---------- */
+      (function(){
+        var cardEl = document.getElementById("tripCard");
+        var dotsEl = document.getElementById("tripDots");
+        var car = document.getElementById("dalekCar");
+        var playBtn = document.getElementById("tripPlayBtn");
+        var replayBtn = document.getElementById("tripReplayBtn");
+        if(!cardEl || !car) return;
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var stages = [
+          { label:"1", kicker:"Stop 1 of 5 · Home", title:"All aboard in San Antonio", miles:"Dalek hops in — let's go!", text:"We start at home in San Antonio. Dalek takes his seat, snacks are checked, and the Christmas loop begins.", x:397, y:364 },
+          { label:"2", kicker:"Stop 2 of 5 · Pit stop", title:"Buc-ee's · Hillsboro", miles:"About 200 miles in — and worth every one", text:"Two hundred miles up I-35, Dalek calls a pit stop: Beaver Nuggets for the road, famously spotless bathrooms, and a good stretch-and-sniff before the last hop to Irving.", x:458, y:250 },
+          { label:"3", kicker:"Stop 3 of 5 · First family stop", title:"San Antonio → Irving", miles:"About 287 miles · roughly 4 hours", text:"North to Irving, in the Dallas area, to celebrate Christmas with family there — our home base for Christmas Eve and Mass at St. Ann's in Coppell.", x:466, y:215 },
+          { label:"4", kicker:"Stop 4 of 5 · Across the Red River", title:"Irving → Hugo, Oklahoma", miles:"About 141 miles · roughly 2¼ hours", text:"A shorter hop north to Hugo, to celebrate with family there. Dalek supervises every mile.", x:530, y:162 },
+          { label:"5", kicker:"Stop 5 of 5 · Home again", title:"Hugo → San Antonio", miles:"About 407 miles · roughly 5¾ hours", text:"The long drive home — hearts full, trunk fuller. That completes the loop: about 835 miles, all to be with the people we love.", x:397, y:364 }
+        ];
+        var segs = [null, document.getElementById("seg1a"), document.getElementById("seg1b"), document.getElementById("seg2"), document.getElementById("seg3")];
+        var idx = 0, paused = reduced, token = 0, running = false;
+        var cam = document.getElementById("mapCam");
+        var flipG = document.getElementById("carFlip");
+        /* Camera is interpolated in JS frame-by-frame (easing pan and
+           scale together) instead of snapping the transform attribute,
+           so zooms glide rather than jump. */
+        var camState = { x: 310, y: 270, s: 1 };
+        var camAnim = null, camRunning = false;
+        function applyCam(){
+          if(!cam) return;
+          cam.setAttribute("transform","translate(310 270) scale("+camState.s+") translate("+(-camState.x)+" "+(-camState.y)+")");
+        }
+        function easeInOutCubic(t){ return t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2; }
+        function animateCam(x, y, s, dur){
+          if(!cam || reduced) return;
+          camAnim = { fx: camState.x, fy: camState.y, fs: camState.s, tx: x, ty: y, ts: s, dur: Math.max(1, dur), elapsed: 0, last: null };
+          if(!camRunning){ camRunning = true; requestAnimationFrame(camFrame); }
+        }
+        function camFrame(ts){
+          if(!camAnim){ camRunning = false; return; }
+          if(camAnim.last == null) camAnim.last = ts;
+          camAnim.elapsed += ts - camAnim.last; camAnim.last = ts;
+          var t = Math.min(1, camAnim.elapsed / camAnim.dur);
+          var e = easeInOutCubic(t);
+          camState.x = camAnim.fx + (camAnim.tx - camAnim.fx) * e;
+          camState.y = camAnim.fy + (camAnim.ty - camAnim.fy) * e;
+          camState.s = camAnim.fs + (camAnim.ts - camAnim.fs) * e;
+          applyCam();
+          if(t < 1) requestAnimationFrame(camFrame); else { camAnim = null; camRunning = false; }
+        }
+        /* Zoom is flipped: the camera zooms IN and follows Dalek while
+           he drives (see travel), and zooms back OUT to the full map
+           whenever he stops at a stop (see show). */
+        function zoomOut(){ animateCam(310, 270, 1, 1500); }
+        /* Little exhaust puffs trailing from the car's rear — spawned
+           only while driving, each expanding and fading where it was
+           left behind. The rear side flips with the car homeward. */
+        var smokeG = document.getElementById("carSmoke");
+        var puffs = [], smokeRunning = false;
+        function spawnPuff(x, y, flip){
+          if(!smokeG || reduced) return;
+          var dir = flip ? 1 : -1; /* toward the rear of the car */
+          var c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          var px = x + dir * 52, py = y + 6;
+          c.setAttribute("cx", px); c.setAttribute("cy", py);
+          c.setAttribute("r", 3); c.setAttribute("fill", "#c3ccc4");
+          c.setAttribute("opacity", 0.45);
+          smokeG.appendChild(c);
+          puffs.push({ el: c, x: px, y: py, dx: dir * 16, born: performance.now() });
+          if(!smokeRunning){ smokeRunning = true; requestAnimationFrame(smokeFrame); }
+        }
+        function smokeFrame(ts){
+          puffs = puffs.filter(function(p){
+            var age = (ts - p.born) / 950;
+            if(age >= 1){ p.el.remove(); return false; }
+            var e = 1 - Math.pow(1 - age, 2);
+            p.el.setAttribute("cx", p.x + p.dx * e);
+            p.el.setAttribute("cy", p.y - 10 * e);
+            p.el.setAttribute("r", 3 + 8 * e);
+            p.el.setAttribute("opacity", 0.45 * (1 - age));
+            return true;
+          });
+          if(puffs.length) requestAnimationFrame(smokeFrame); else smokeRunning = false;
+        }
+        function setFlip(on){ if(flipG) flipG.setAttribute("transform", on ? "scale(-1 1)" : ""); }
+        function place(x,y,tilt){
+          car.setAttribute("transform","translate("+x+" "+y+") rotate("+(tilt||0)+")");
+        }
+        function show(i){
+          idx=i; var s=stages[i]; place(s.x,s.y); setFlip(i===4); zoomOut();
+          cardEl.innerHTML = '<p class="kicker">'+s.kicker+'</p><h3>'+s.title+'</h3><p class="miles">'+s.miles+'</p><p>'+s.text+'</p>';
+          // re-trigger fade
+          cardEl.style.animation="none"; void cardEl.offsetWidth; cardEl.style.animation="";
+          if(dotsEl){ var dots=dotsEl.querySelectorAll(".trip-dot"); dots.forEach(function(d,j){ d.setAttribute("aria-current", j===i?"true":"false"); }); }
+          if(playBtn) playBtn.textContent = paused ? "Play drive" : "Pause drive";
+        }
+        if(dotsEl){
+          stages.forEach(function(s,i){
+            var b=document.createElement("button"); b.type="button"; b.className="trip-dot"; b.textContent=s.label; b.setAttribute("aria-label","Show stop "+(i+1)+": "+s.title);
+            b.addEventListener("click",function(){ token++; running=false; paused=true; show(i); });
+            dotsEl.appendChild(b);
+          });
+        }
+        function sleep(ms){ return new Promise(function(res){ var elapsed=0; (function tick(){ if(paused){ setTimeout(tick,180); return; } elapsed+=180; if(elapsed>=ms) res(); else setTimeout(tick,180); })(); }); }
+        function travel(seg, dur, myToken, flip){
+          return new Promise(function(res){
+            if(!seg || reduced){ res(); return; }
+            setFlip(!!flip);
+            camAnim = null; /* camera follows the car frame-by-frame below */
+            var len=seg.getTotalLength(), elapsed=0, last=null, prev=null, smokeAt=0;
+            var startS=camState.s, zoomDur=Math.min(1000,dur);
+            function frame(ts){
+              if(myToken!==token){ res(); return; }
+              if(last==null) last=ts;
+              var dt=ts-last; last=ts;
+              if(paused){ requestAnimationFrame(frame); return; }
+              elapsed+=Math.min(dt,100);
+              var t=Math.min(1,elapsed/dur); var e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+              var p=seg.getPointAtLength(e*len);
+              var tilt=0;
+              if(prev){ var dx=p.x-prev.x, dy=p.y-prev.y; if(Math.abs(dx)>0.01){ var a=Math.atan2(dy,dx)*180/Math.PI; if(flip) a=180-a; tilt=Math.max(-16,Math.min(16,a)); } }
+              prev=p;
+              place(p.x,p.y,tilt);
+              /* Zoom in while driving: scale eases up as he sets off,
+                 and the camera glides after him (softly clamped so the
+                 map keeps filling the frame near the edges). */
+              var ze=easeInOutCubic(Math.min(1,elapsed/zoomDur));
+              camState.s=startS+(1.45-startS)*ze;
+              var tx=Math.max(230,Math.min(460,p.x)), ty=Math.max(150,Math.min(380,p.y));
+              var k=1-Math.exp(-Math.min(dt,100)/220);
+              camState.x+=(tx-camState.x)*k;
+              camState.y+=(ty-camState.y)*k;
+              applyCam();
+              if(elapsed>=smokeAt){ spawnPuff(p.x,p.y,!!flip); smokeAt=elapsed+150; }
+              if(t<1) requestAnimationFrame(frame); else res();
+            }
+            requestAnimationFrame(frame);
+          });
+        }
+        async function run(myToken){
+          running = true;
+          show(0); await sleep(3000);
+          while(myToken===token){
+            await travel(segs[1],1700,myToken); if(myToken!==token) break; show(1); await sleep(3000); if(myToken!==token) break;
+            await travel(segs[2],650,myToken); if(myToken!==token) break; show(2); await sleep(3000); if(myToken!==token) break;
+            await travel(segs[3],1500,myToken); if(myToken!==token) break; show(3); await sleep(3000); if(myToken!==token) break;
+            await travel(segs[4],2000,myToken,true); if(myToken!==token) break; show(4); await sleep(3400); if(myToken!==token) break;
+            show(0); await sleep(3000);
+          }
+        }
+        if(playBtn) playBtn.addEventListener("click",function(){
+          if(reduced){ show((idx+1)%stages.length); return; }
+          paused=!paused;
+          playBtn.textContent = paused ? "Play drive" : "Pause drive";
+          if(!paused && !running){ token++; run(token); }
+        });
+        if(replayBtn) replayBtn.addEventListener("click",function(){ paused=false; token++; run(token); if(playBtn) playBtn.textContent="Pause drive"; });
+        show(0);
+        if(!reduced){ token++; run(token); } else if(playBtn){ playBtn.textContent="Next stop"; }
+      })();
+
+      /* ---------- Snowfall ---------- */
+      (function () {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var canvas = document.getElementById("snow");
+        var ctx = canvas.getContext("2d");
+        var W, H, flakes = [];
+        function size() {
+          W = canvas.width = window.innerWidth;
+          H = canvas.height = window.innerHeight;
+        }
+        size();
+        window.addEventListener("resize", size);
+        var N = Math.min(110, Math.floor(window.innerWidth / 12));
+        for (var i = 0; i < N; i++) {
+          flakes.push({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            r: 1 + Math.random() * 2.4,
+            sp: 0.35 + Math.random() * 0.9,
+            drift: Math.random() * Math.PI * 2,
+            ds: 0.004 + Math.random() * 0.012,
+            o: 0.35 + Math.random() * 0.5
+          });
+        }
+        var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        function frame() {
+          ctx.clearRect(0, 0, W, H);
+          for (var j = 0; j < flakes.length; j++) {
+            var f = flakes[j];
+            f.y += f.sp; f.drift += f.ds; f.x += Math.sin(f.drift) * 0.5;
+            if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
+            if (f.x > W + 5) f.x = -5; else if (f.x < -5) f.x = W + 5;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = dark ? "rgba(255,255,255," + f.o + ")" : "rgba(255,255,255," + Math.min(1, f.o + 0.25) + ")";
+            ctx.fill();
+          }
+          requestAnimationFrame(frame);
+        }
+        frame();
+      })();
+    </script>
+  </body>
+</html>
