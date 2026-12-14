@@ -460,8 +460,62 @@
       .player-deck > * { min-width: 0; }
       @media (min-width: 820px) { .player-deck { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); } }
       .player-deck { scroll-margin-top: 0.8rem; }
-      .player-screen { position: relative; aspect-ratio: 16 / 9; background: #0a0603; }
-      .player-screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+      /* Audio-only stage: the track's thumbnail is the album art and
+         the record spins over it. The YouTube embed itself stays in
+         the DOM (it carries the audio) but is never shown. */
+      .player-screen { position: relative; aspect-ratio: 16 / 9; background: #0a0603; overflow: hidden; }
+      /* Side-by-side deck: the art stage stretches to the info
+         column's height so no bare strip shows under the thumbnail. */
+      @media (min-width: 820px) { .player-screen { aspect-ratio: auto; } }
+      /* Blocked panel is taller than 16:9 on a phone — let the
+         stage take its height instead of clipping its buttons. */
+      .player-screen.is-blocked { aspect-ratio: auto; }
+      .player-screen iframe.player-embed {
+        /* Concealed, not display:none — removing it from layout can
+           stop playback. 1x1 and transparent, inside the deck. */
+        position: absolute; left: 0; bottom: 0; width: 1px; height: 1px;
+        border: 0; opacity: 0; pointer-events: none;
+      }
+      .player-art {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        border: 0; padding: 0; margin: 0; display: block; cursor: pointer;
+        font: inherit; color: #fdf9ee; text-align: left; overflow: hidden;
+        background:
+          radial-gradient(circle at 78% 50%, rgba(243,217,139,.16), transparent 55%),
+          linear-gradient(140deg, #2a1a0c, #140c05 70%);
+      }
+      .player-art[disabled] { cursor: default; }
+      .player-art:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+      .np-thumb {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        object-fit: cover; display: block;
+      }
+      .player-art-shade {
+        position: absolute; inset: 0; pointer-events: none;
+        background:
+          linear-gradient(to right, rgba(10,6,3,.08) 45%, rgba(10,6,3,.42) 100%),
+          linear-gradient(to top, rgba(10,6,3,.45), rgba(10,6,3,0) 42%);
+      }
+      .deck-vinyl {
+        position: absolute; top: 50%; right: -13%; width: 54%;
+        transform: translateY(-50%); pointer-events: none;
+        filter: drop-shadow(-14px 16px 22px rgba(0,0,0,.55));
+      }
+      .deck-vinyl .vinyl { display: block; width: 100%; }
+      .deck-vinyl .vinyl-label span { font-size: clamp(0.62rem, 1.7vw, 0.95rem); }
+      .deck-play-badge {
+        position: absolute; left: 1rem; bottom: 1rem; width: 54px; height: 54px;
+        border-radius: 50%; display: grid; place-items: center;
+        background: rgba(20,12,5,.72); border: 1.5px solid rgba(243,217,139,.75);
+        color: #fdf9ee; font-size: 1.25rem; line-height: 1;
+        box-shadow: 0 10px 24px rgba(0,0,0,.45); pointer-events: none;
+        transition: transform 0.18s ease, background 0.18s ease;
+      }
+      .player-art:hover .deck-play-badge { transform: scale(1.07); background: rgba(164,38,44,.85); }
+      @media (prefers-reduced-motion: reduce) {
+        .deck-play-badge { transition: none; }
+        .player-art:hover .deck-play-badge { transform: none; }
+      }
       .player-hint { margin: 0.9rem 0 0; color: #f3d98b; font-weight: 700; font-size: 0.94rem; }
       .player-idle {
         position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
@@ -469,7 +523,7 @@
         background: radial-gradient(circle at 50% 42%, rgba(243,217,139,.14), transparent 55%);
       }
       .player-idle .vinyl { width: 118px; }
-      .player-idle p { margin: 0.35rem 0 0; font-weight: 700; color: #efe9d6; }
+      .player-idle .idle-title { margin: 0.35rem 0 0; font-weight: 700; color: #efe9d6; }
       .player-idle small { color: #cfc4a8; font-size: 0.88rem; }
       .player-info { padding: 1.25rem 1.3rem 1.35rem; display: flex; flex-direction: column; justify-content: center; }
       .np-kicker { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #f3d98b; margin: 0 0 0.4rem; }
@@ -519,11 +573,17 @@
       /* Shown when the in-page embed can't start (e.g. YouTube Error 153
          because the hosting frame strips the referrer) */
       .player-blocked {
-        position: relative; width: 100%; min-height: 100%; display: grid; align-content: center; justify-items: stretch; text-align: center;
-        padding: 1.2rem; align-content: center; gap: 0.55rem;
+        /* In flow over the art, at least the stage's height; on a
+           narrow phone its message is taller than 16:9, so the
+           stage grows rather than clipping the Play button. */
+        position: relative; z-index: 2; min-height: 100%;
+        display: grid; align-content: center; justify-items: stretch; text-align: center;
+        padding: 1.1rem 1.2rem; gap: 0.5rem;
         background: radial-gradient(circle at 50% 40%, rgba(243,217,139,.16), transparent 58%), #140c05;
       }
-      .player-blocked .vinyl { width: 72px; margin: 0 auto; }
+      .player-blocked .vinyl { width: 56px; margin: 0 auto; }
+      .player-blocked p { line-height: 1.35; }
+      .player-blocked small { line-height: 1.45; }
       .player-blocked p { margin: 0 auto; font-weight: 700; color: #efe9d6; max-width: 26rem; overflow-wrap: break-word; }
       .player-blocked small { margin: 0 auto; color: #cfc4a8; font-size: 0.88rem; max-width: 26rem; overflow-wrap: break-word; }
       .player-blocked .blocked-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; justify-content: center; margin-top: 0.35rem; }
@@ -588,12 +648,16 @@
         transform: translate(-50%, -50%); border-radius: 50%;
         background: #1c1108; box-shadow: 0 0 0 1.5px rgba(243,217,139,.8);
       }
-      .vinyl-card.is-playing .vinyl, .np-bar.is-playing .vinyl { animation: vinylSpin 3.8s linear infinite; }
-      .vinyl-card.is-paused .vinyl, .np-bar.is-paused .vinyl { animation: vinylSpin 3.8s linear infinite paused; }
+      .vinyl-card.is-playing .vinyl, .np-bar.is-playing .vinyl,
+      .player-art.is-playing .deck-vinyl .vinyl { animation: vinylSpin 3.8s linear infinite; }
+      .vinyl-card.is-paused .vinyl, .np-bar.is-paused .vinyl,
+      .player-art.is-paused .deck-vinyl .vinyl { animation: vinylSpin 3.8s linear infinite paused; }
       @keyframes vinylSpin { to { transform: rotate(360deg); } }
       @media (prefers-reduced-motion: reduce) {
         .vinyl-card.is-playing .vinyl, .vinyl-card.is-paused .vinyl,
-        .np-bar.is-playing .vinyl, .np-bar.is-paused .vinyl { animation: none; }
+        .np-bar.is-playing .vinyl, .np-bar.is-paused .vinyl,
+        .player-art.is-playing .deck-vinyl .vinyl,
+        .player-art.is-paused .deck-vinyl .vinyl { animation: none; }
       }
       .vinyl-title { font-weight: 800; line-height: 1.25; font-size: 0.98rem; }
       .vinyl-artist { color: var(--ink-soft); font-size: 0.88rem; font-weight: 700; margin-top: -0.35rem; }
@@ -1005,10 +1069,30 @@
         var html =
           '<div class="player-deck" id="playerDeck">' +
             '<div class="player-screen" id="playerScreen">' +
-              '<div class="player-idle" id="playerIdle">' +
-                vinylDisc("Christmas with the Carbajals", "#a4262c") +
-                "<p>Pick a record off the shelf</p>" +
-                "<small>Tap any vinyl below and it plays right here in the Music House.</small>" +
+              /* Audio-only stage: thumbnail album art + spinning
+                 record. Tapping it toggles play/pause; the concealed
+                 embed iframe is appended beside it by insertEmbed. */
+              '<button type="button" class="player-art" id="playerArt" data-vinyl-art disabled aria-label="Pick a record off the shelf to play">' +
+                '<img class="np-thumb" id="npThumb" alt="" hidden />' +
+                '<span class="player-art-shade" aria-hidden="true"></span>' +
+                '<span class="deck-vinyl" id="deckVinyl" aria-hidden="true" hidden>' +
+                  vinylDisc("", "#a4262c") +
+                "</span>" +
+                '<span class="deck-play-badge" id="deckPlayBadge" aria-hidden="true" hidden>▶</span>' +
+                '<span class="player-idle" id="playerIdle">' +
+                  vinylDisc("Christmas with the Carbajals", "#a4262c") +
+                  '<span class="idle-title">Pick a record off the shelf</span>' +
+                  "<small>Tap any vinyl below and it plays right here in the Music House.</small>" +
+                "</span>" +
+              "</button>" +
+              '<div class="player-blocked" id="playerBlocked" hidden>' +
+                vinylDisc("", "#a4262c") +
+                '<p id="blockedTitle"></p>' +
+                "<small>YouTube won't start its player here, so this record plays on YouTube instead. Same song, one tap, no account needed.</small>" +
+                '<div class="blocked-actions">' +
+                  '<a class="blocked-play" id="blockedPlay" href="#" target="_blank" rel="noopener">▶ Play on YouTube</a>' +
+                  '<button type="button" class="pctl" data-vinyl-retry>Try in-page again</button>' +
+                "</div>" +
               "</div>" +
             "</div>" +
             '<div class="player-info" aria-live="polite">' +
@@ -1029,7 +1113,7 @@
                 '<button type="button" class="pctl" data-vinyl-next disabled aria-label="Next track">Next ⏭</button>' +
                 '<a class="pctl" id="npYoutube" href="#" target="_blank" rel="noopener" hidden>Open on YouTube ↗</a>' +
               "</div>" +
-              '<p class="player-hint" id="npHint" hidden>If the music doesn\'t start on its own, tap the big ▶ in the player — iPhones sometimes ask for that one extra tap.</p>' +
+              '<p class="player-hint" id="npHint" hidden>If the music doesn\'t start on its own, tap ▶ Play or tap the record — iPhones sometimes ask for that one extra tap.</p>' +
             "</div>" +
           "</div>";
         PLAYLISTS.forEach(function (pl) {
@@ -1064,9 +1148,16 @@
         return html;
       }
 
-      /* ---------- In-page vinyl player (YouTube embed) ----------
+      /* ---------- In-page vinyl player (YouTube embed, audio-only) ----------
+         The deck never shows the video: the track's YouTube thumbnail
+         is the album art, the record spins over it, and our own
+         controls (Prev / Play-Pause / Next, the progress bar, and
+         tapping the art itself) drive playback. The embed iframe
+         stays in the DOM carrying the audio, visually concealed
+         (1x1, transparent — never display:none, which can stop
+         playback).
          Playback is started the way iOS Safari requires: the tap on a
-         record synchronously inserts a visible YouTube embed iframe
+         record synchronously inserts the YouTube embed iframe
          (autoplay=1, playsinline=1) into the player deck, inside that
          same user gesture, and the deck is scrolled into view.
          enablejsapi=1 + postMessage gives us real play/pause/ended
@@ -1178,7 +1269,60 @@
             : (vinylState.playing ? "⏸ Pause" : "▶ Play");
         });
         document.querySelectorAll("[data-vinyl-prev],[data-vinyl-next]").forEach(function (b) { b.disabled = !track; });
+        /* Audio-only stage: thumbnail album art, spinning record,
+           and a play/pause badge — tapping the art toggles playback,
+           since YouTube's own button is never shown. */
+        var art = document.getElementById("playerArt");
+        if (art) {
+          art.disabled = !track;
+          art.classList.toggle("is-playing", !!track && vinylState.playing);
+          art.classList.toggle("is-paused", !!track && !vinylState.playing);
+          art.setAttribute("aria-label", track
+            ? (vinylState.playing ? "Pause " : "Play ") + track[0] + " by " + track[1]
+            : "Pick a record off the shelf to play");
+        }
+        var idle = document.getElementById("playerIdle");
+        if (idle) idle.hidden = !!track;
+        var deckVinyl = document.getElementById("deckVinyl");
+        var badge = document.getElementById("deckPlayBadge");
+        if (deckVinyl) deckVinyl.hidden = !track;
+        if (badge) {
+          badge.hidden = !track;
+          badge.textContent = vinylState.playing ? "⏸" : "▶";
+        }
+        var blockedPanel = document.getElementById("playerBlocked");
+        if (blockedPanel) blockedPanel.hidden = !(track && vinylState.blocked);
+        var screenEl = document.getElementById("playerScreen");
+        if (screenEl) screenEl.classList.toggle("is-blocked", !!(track && vinylState.blocked));
         if (track) {
+          var thumb = document.getElementById("npThumb");
+          if (thumb) {
+            if (thumb.getAttribute("data-video") !== track[2]) {
+              thumb.setAttribute("data-video", track[2]);
+              thumb.removeAttribute("data-failed");
+              thumb.src = "https://i.ytimg.com/vi/" + track[2] + "/hqdefault.jpg";
+            }
+            thumb.hidden = thumb.getAttribute("data-failed") === "1";
+          }
+          var labelColor = LABEL_COLORS[vinylState.index % LABEL_COLORS.length];
+          if (deckVinyl) {
+            var deckDisc = deckVinyl.querySelector(".vinyl");
+            if (deckDisc) deckDisc.style.setProperty("--label", labelColor);
+            var deckLabel = deckVinyl.querySelector(".vinyl-label span");
+            if (deckLabel) deckLabel.textContent = track[0];
+          }
+          var miniDisc = document.querySelector("#npBar .vinyl");
+          if (miniDisc) miniDisc.style.setProperty("--label", labelColor);
+          var blockedDisc = blockedPanel ? blockedPanel.querySelector(".vinyl") : null;
+          if (blockedDisc) {
+            blockedDisc.style.setProperty("--label", labelColor);
+            var blockedLabel = blockedDisc.querySelector(".vinyl-label span");
+            if (blockedLabel) blockedLabel.textContent = track[0];
+          }
+          var blockedTitle = document.getElementById("blockedTitle");
+          if (blockedTitle) blockedTitle.textContent = "“" + track[0] + "” is ready — it just can't play inside this frame.";
+          var blockedPlay = document.getElementById("blockedPlay");
+          if (blockedPlay) blockedPlay.href = watchUrl();
           var kicker = document.getElementById("npKicker");
           var title = document.getElementById("npTitle");
           var artist = document.getElementById("npArtist");
@@ -1192,7 +1336,7 @@
             hint.hidden = false;
             hint.textContent = vinylState.blocked
               ? "The in-page player can't start inside this frame, so records open on YouTube instead — same song, one tap."
-              : "If the music doesn't start on its own, tap the big ▶ in the player — some phones ask for that one extra tap.";
+              : "If the music doesn't start on its own, tap ▶ Play or tap the record — some phones ask for that one extra tap.";
           }
           var wrap = document.getElementById("ytProgressWrap");
           /* No dead 0:00/0:00 bar when the embed is blocked — it
@@ -1210,20 +1354,25 @@
          tap/click handler's call stack for iOS to allow autoplay.
          Standard www.youtube.com host (the nocookie host behaves the
          same re Error 153, verified) with referrerpolicy="origin" so
-         a referrer is sent whenever the host frame allows one. */
+         a referrer is sent whenever the host frame allows one.
+         Audio-only: the iframe is concealed by the .player-embed
+         class (1x1, transparent, aria-hidden, out of the tab order)
+         and our own controls drive it via postMessage. */
       function insertEmbed(track) {
         var screen = document.getElementById("playerScreen");
         if (!screen) return;
         var frame = document.createElement("iframe");
         var src = "https://www.youtube.com/embed/" + track[2] +
-          "?autoplay=1&playsinline=1&rel=0&enablejsapi=1";
+          "?autoplay=1&playsinline=1&rel=0&controls=0&enablejsapi=1";
         if (/^https?:$/.test(location.protocol) && location.origin && location.origin !== "null") {
           src += "&origin=" + encodeURIComponent(location.origin);
         }
         frame.src = src;
+        frame.className = "player-embed";
         frame.title = track[0] + " — " + track[1];
-        frame.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share");
-        frame.setAttribute("allowfullscreen", "");
+        frame.setAttribute("aria-hidden", "true");
+        frame.tabIndex = -1;
+        frame.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; web-share");
         frame.setAttribute("referrerpolicy", "origin");
         frame.addEventListener("load", function () {
           /* Ask the embed to report state + progress. A player that
@@ -1232,7 +1381,13 @@
             frame.contentWindow.postMessage(JSON.stringify({ event: "listening", id: "carbajal-vinyl" }), "*");
           } catch (e) { /* handled by the ready timeout below */ }
         });
-        screen.innerHTML = "";
+        /* Swap only the concealed embed — the thumbnail art and
+           spinning record beside it stay put. */
+        if (vinylState.frame && vinylState.frame.parentNode) {
+          vinylState.frame.parentNode.removeChild(vinylState.frame);
+        }
+        var blockedPanel = document.getElementById("playerBlocked");
+        if (blockedPanel) blockedPanel.hidden = true;
         screen.appendChild(frame);
         vinylState.frame = frame;
         vinylState.endedFrame = null;
@@ -1253,27 +1408,21 @@
         }, 12000);
       }
 
-      /* The embed never came alive — replace the dead screen with a
-         graceful panel that plays this exact track on YouTube. */
+      /* The embed never came alive — drop the dead frame and cover
+         the art stage with a graceful panel that plays this exact
+         track on YouTube (setVinylUI fills in its title and link). */
       function markEmbedBlocked() {
         var track = currentTrack();
         var screen = document.getElementById("playerScreen");
         if (!track || !screen) return;
         vinylState.blocked = true;
         vinylState.playing = false;
+        if (vinylState.frame && vinylState.frame.parentNode) {
+          vinylState.frame.parentNode.removeChild(vinylState.frame);
+        }
         vinylState.frame = null;
         clearTimeout(vinylState.readyTimer);
         clearTimeout(vinylState.stuckTimer);
-        screen.innerHTML =
-          '<div class="player-blocked">' +
-            vinylDisc(track[0], "#a4262c") +
-            "<p>“" + esc(track[0]) + "” is ready — it just can't play inside this frame.</p>" +
-            "<small>YouTube won't start its player here, so this record plays on YouTube instead. Same song, one tap, no account needed.</small>" +
-            '<div class="blocked-actions">' +
-              '<a class="blocked-play" href="' + esc(watchUrl()) + '" target="_blank" rel="noopener">▶ Play on YouTube</a>' +
-              '<button type="button" class="pctl" data-vinyl-retry>Try in-page again</button>' +
-            "</div>" +
-          "</div>";
         setVinylUI();
       }
 
@@ -1396,6 +1545,15 @@
       /* Click / drag / keyboard seeking on the progress bar. Bound
          after each house render, since the deck is re-created. */
       function bindProgressBar() {
+        /* If a thumbnail ever fails, the dark stage and record still
+           carry the deck — no broken-image icon over the art. */
+        var thumb = document.getElementById("npThumb");
+        if (thumb) {
+          thumb.addEventListener("error", function () {
+            thumb.setAttribute("data-failed", "1");
+            thumb.hidden = true;
+          });
+        }
         var bar = document.getElementById("ytProgress");
         if (!bar) return;
         function ratioAt(clientX) {
@@ -1564,6 +1722,7 @@
           else playTrack(listKey, trackIndex);
           return;
         }
+        if (ev.target.closest("[data-vinyl-art]")) { toggleVinyl(); return; }
         if (ev.target.closest("[data-vinyl-retry]")) {
           vinylState.blocked = false;
           playTrack(vinylState.list, vinylState.index);
