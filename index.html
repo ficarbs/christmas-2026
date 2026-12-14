@@ -610,17 +610,17 @@
       .crate-sub { color: var(--ink-soft); margin: 0 0 1.1rem; }
       .crate-sub a { font-weight: 800; color: var(--berry); }
       @media (prefers-color-scheme: dark) { .crate-sub a { color: var(--gold); } }
-      .crate-toggle {
+      .crate-toggle, .shelf-toggle {
         display: flex; gap: 0.35rem; max-width: 34rem; margin: 0 auto 1rem; padding: 0.35rem;
         background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 999px;
       }
-      .crate-toggle button {
+      .crate-toggle button, .shelf-toggle button {
         flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer;
         font: inherit; font-weight: 800; font-size: 0.98rem; border-radius: 999px;
         padding: 0.55rem 0.6rem; transition: background 0.18s ease, color 0.18s ease;
       }
-      .crate-toggle button small { display: block; font-size: 0.74rem; font-weight: 700; opacity: 0.75; }
-      .crate-toggle button.is-active { background: var(--berry); color: #fdf9ee; box-shadow: 0 6px 16px rgba(126, 29, 34, 0.35); }
+      .crate-toggle button small, .shelf-toggle button small { display: block; font-size: 0.74rem; font-weight: 700; opacity: 0.75; }
+      .crate-toggle button.is-active, .shelf-toggle button.is-active { background: var(--berry); color: #fdf9ee; box-shadow: 0 6px 16px rgba(126, 29, 34, 0.35); }
       .crate-jump-row { text-align: center; margin: 0 0 0.9rem; }
       .crate-jump {
         border: 1.5px solid var(--gold); background: var(--surface); color: var(--ink);
@@ -741,7 +741,7 @@
       @media (prefers-reduced-motion: reduce) {
         /* Crossfade instead of the 3D tip */
         .crate-record { transition: opacity 0.2s ease; }
-        .crate-arrow, .crate-play, .crate-toggle button, .crate-progress i { transition: none; }
+        .crate-arrow, .crate-play, .crate-toggle button, .shelf-toggle button, .crate-progress i { transition: none; }
         .crate-arrow:hover, .crate-play:hover { transform: none; }
       }
       .vinyl {
@@ -821,11 +821,13 @@
       }
       .np-btn:hover { background: rgba(253,249,238,.18); }
 
-      /* ---------- Library Cottage: Franco's bookshelf ----------
+      /* ---------- Library Cottage: Franco's & Vikki's bookshelves ----------
          Upright spines on a wooden shelf, like the real thing.
-         Tap a spine and that book pulls forward and turns to show
-         its front cover while its neighbours stay spines; tap it
-         again to slide it back. Covers are drawn in CSS/SVG. */
+         A toggle (like the Music House crate) switches between
+         Franco's shelf and Vikki's. Tap a spine and that book pulls
+         forward and turns to show its front cover while its
+         neighbours stay spines; tap it again to slide it back.
+         Covers are drawn in CSS/SVG. */
       .shelf-section { margin-top: 1rem; }
       .shelf-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1rem; margin-bottom: 0.25rem; }
       .shelf-head h2 { font-family: "Playfair Display", Georgia, serif; font-weight: 900; font-size: clamp(1.55rem, 5vw, 2.1rem); margin: 0; }
@@ -914,6 +916,23 @@
         letter-spacing: 0.16em; text-transform: uppercase; font-size: 0.72rem;
         color: #f3d98b; text-shadow: 0 1px 2px rgba(0,0,0,0.7);
       }
+      /* Empty slots on a shelf that's just getting started —
+         dashed ghost spines holding the place for books to come. */
+      .book-ghost {
+        flex: 0 1 48px; min-width: 34px; height: 256px; border-radius: 5px 7px 7px 5px;
+        border: 2px dashed rgba(243, 217, 139, 0.45);
+        background: rgba(253, 249, 238, 0.04); color: rgba(243, 217, 139, 0.8);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .book-ghost span {
+        writing-mode: vertical-rl; white-space: nowrap;
+        font-family: "Playfair Display", Georgia, serif; font-style: italic;
+        font-size: 0.82rem;
+      }
+      .bookshelf-body.is-fading { animation: crateFade 0.24s ease both; }
+      @media (prefers-reduced-motion: reduce) {
+        .bookshelf-body.is-fading { animation: none; }
+      }
       .shelf-detail {
         text-align: center; max-width: 36rem; margin: 1.15rem auto 0; min-height: 7.2rem;
       }
@@ -929,6 +948,45 @@
       .shelf-detail .detail-by { color: var(--ink-soft); font-weight: 700; margin: 0 0 0.55rem; }
       .shelf-detail .detail-note { color: var(--ink-soft); margin: 0 auto; max-width: 30rem; }
       .shelf-hint { text-align: center; color: var(--ink-soft); font-size: 0.92rem; font-weight: 700; margin: 0.9rem 0 0; }
+      /* Real cover / poster / key art, saved under assets/covers/ */
+      .book-cover.has-art, .tape-cover.has-art { padding: 0; }
+      /* Keep the VHS scanlines/tracking band over the real key art */
+      .tape-cover.has-art::before, .tape-cover.has-art::after { z-index: 1; }
+      .book-cover.has-art::after { display: none; }
+      .cover-art {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        object-fit: cover; display: block;
+      }
+      .poster-img {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        object-fit: cover; display: block;
+      }
+      /* Where to watch — small provider chips under the detail note */
+      .watch { margin-top: 1rem; }
+      .watch-title {
+        font-size: 0.78rem; font-weight: 800; letter-spacing: 0.14em;
+        text-transform: uppercase; color: var(--berry); margin: 0 0 0.55rem;
+      }
+      @media (prefers-color-scheme: dark) { .watch-title { color: var(--gold); } }
+      .watch-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
+      .watch-chip {
+        display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 0.05rem; min-height: 2.75rem; padding: 0.45rem 0.95rem;
+        background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px;
+        color: var(--ink); text-decoration: none; line-height: 1.2;
+        box-shadow: var(--shadow);
+      }
+      a.watch-chip { transition: transform 0.16s ease, border-color 0.16s ease; }
+      a.watch-chip:hover { transform: translateY(-2px); border-color: var(--berry); }
+      @media (prefers-reduced-motion: reduce) {
+        a.watch-chip { transition: none; }
+        a.watch-chip:hover { transform: none; }
+      }
+      .watch-chip strong { font-size: 0.95rem; }
+      a.watch-chip strong::after { content: " ↗"; color: var(--berry); }
+      @media (prefers-color-scheme: dark) { a.watch-chip strong::after { color: var(--gold); } }
+      .watch-chip span { font-size: 0.8rem; font-weight: 700; color: var(--ink-soft); }
+      .watch-note { font-size: 0.82rem; color: var(--ink-soft); margin: 0.6rem 0 0; }
 
       /* ---------- Picture House: shared poster flipping shelf ---------- */
       .poster-stage {
@@ -1153,8 +1211,8 @@
           <a class="house-hotspot hotspot-music" href="#playlists" aria-label="Step inside the Music House — Christmas Playlists">
             <span class="house-sign sign-left"><span class="house-num" aria-hidden="true">1</span><span class="sign-text"><span class="sign-house">The Music House</span><span class="sign-what">Christmas Playlists · tap to step inside →</span></span></span>
           </a>
-          <a class="house-hotspot hotspot-library" href="#books" aria-label="Step inside the Library Cottage — Franco’s Bookshelf">
-            <span class="house-sign sign-right"><span class="house-num" aria-hidden="true">2</span><span class="sign-text"><span class="sign-house">The Library Cottage</span><span class="sign-what">Franco’s Bookshelf · tap to step inside →</span></span></span>
+          <a class="house-hotspot hotspot-library" href="#books" aria-label="Step inside the Library Cottage — Franco and Vikki’s Bookshelves">
+            <span class="house-sign sign-right"><span class="house-num" aria-hidden="true">2</span><span class="sign-text"><span class="sign-house">The Library Cottage</span><span class="sign-what">Franco &amp; Vikki’s Bookshelves · tap inside →</span></span></span>
           </a>
           <a class="house-hotspot hotspot-picture" href="#movies" aria-label="Step inside the Picture House — Movie Night">
             <span class="house-sign sign-left"><span class="house-num" aria-hidden="true">3</span><span class="sign-text"><span class="sign-house">The Picture House</span><span class="sign-what">Movie Night · tap to step inside →</span></span></span>
@@ -1307,6 +1365,16 @@
     <script src="assets/img5.js"></script>
     <script src="assets/img6.js"></script>
     <script src="assets/img7.js"></script>
+    <script src="assets/img8.js"></script>
+    <script src="assets/img9.js"></script>
+    <script src="assets/img10.js"></script>
+    <script src="assets/img11.js"></script>
+    <script src="assets/img12.js"></script>
+    <script src="assets/img13.js"></script>
+    <script src="assets/img14.js"></script>
+    <script src="assets/img15.js"></script>
+    <script src="assets/img16.js"></script>
+    <script src="assets/img17.js"></script>
     <script>
       document.querySelectorAll("[data-vimg]").forEach(function(el){
         var u=window.__VIMG[+el.getAttribute("data-vimg")];
@@ -1341,8 +1409,8 @@
         {
           id: "books",
           house: "The Library Cottage",
-          title: "Franco's Bookshelf",
-          blurb: "For the quiet hours — early mornings, late nights, and that still stretch between Christmas and the New Year. Tap a spine and the book comes forward, just like a real shelf.",
+          title: "Our Bookshelves",
+          blurb: "For the quiet hours — early mornings, late nights, and that still stretch between Christmas and the New Year. Franco and Vikki each keep a shelf here: tap a spine and the book comes forward, just like a real shelf.",
           banner: "banner-books",
           img: window.__VIMG[5],
           imgAlt: "Inside the Library Cottage: floor-to-ceiling shelves of old books, a reading armchair draped with a knitted blanket, a steaming cup of tea on the side table, and snow falling outside the round frosted window",
@@ -2384,55 +2452,102 @@
          THE SHELVES — books, movie posters, and VHS tapes.
          To add a title later, copy one entry in the list below and
          change its words and colors; the shelf does the rest.
-         Covers and posters are drawn here in SVG — no image files,
-         nothing hotlinked, so the page stays self-contained.
+         Covers, posters, and key art are the real artwork, saved
+         locally under assets/covers/ — nothing hotlinked. The drawn
+         SVG motifs remain as a fallback for a title with no cover.
+         Movies and series carry a "watch" list for the detail's
+         Where to watch chips: [{ name, how, url (optional) }].
          ============================================================ */
 
-      /* Franco's shelf only, for now — a few favorites to start.
-         { title, author, note, color, ink, width, height, motif } */
-      var BOOKS = [
-        { title: "Dungeon Crawler Carl", author: "Matt Dinniman", motif: "dungeon",
-          note: "A man, his cat, and the world's deadliest dungeon — Franco read every book in the series and would happily start over.",
-          color: "#14532d", ink: "#fdf9ee", width: 52, height: 276 },
-        { title: "Man's Search for Meaning", author: "Viktor E. Frankl", motif: "sun",
-          note: "Frankl on finding meaning even in suffering — a short book that stays with you long after the last page.",
-          color: "#e9d9ae", ink: "#4a3418", width: 44, height: 258 },
-        { title: "Seeds of Greatness", author: "Denis Waitley", motif: "sprout",
-          note: "The one on Franco's nightstand right now — Waitley on growing, seed by seed, into your best life.",
-          color: "#1d5c44", ink: "#fdf9ee", width: 48, height: 266 },
-        { title: "Shadow Cell", author: "Andy Bustamante", motif: "eye",
-          note: "A former CIA officer's spy thriller — the kind of book that makes you check over your shoulder.",
-          color: "#1c2b4a", ink: "#dbe7ff", width: 50, height: 272 },
-        { title: "Confessions", author: "St. Augustine", motif: "flame",
-          note: "Augustine's own story of a restless heart — and Franco's confirmation saint, so this one is personal.",
-          color: "#6d1f2c", ink: "#f3d98b", width: 46, height: 262 }
+      /* Two shelves in the cottage — Franco's and Vikki's, switched
+         with the toggle above the bookcase. To add a book, copy one
+         entry into that shelf's "books" list and change its words
+         and colors; the shelf (and the toggle's count) does the rest.
+         Book: { title, author, year (optional), note, color, ink,
+                 width, height, motif, cover } — color/ink style the
+                 spine; cover is the real front-cover image. */
+      var BOOKSHELVES = [
+        {
+          key: "franco", owner: "Franco",
+          heading: "Franco's shelf", plaque: "Franco's Bookshelf",
+          sub: "A few favorites to start — the full list is on its way. Tap a spine and the book comes forward; tap it again to slide it back home.",
+          books: [
+            { title: "Dungeon Crawler Carl", author: "Matt Dinniman", motif: "dungeon", cover: window.__VIMG[8],
+              note: "A man, his cat, and the world's deadliest dungeon — Franco read every book in the series and would happily start over.",
+              color: "#171717", ink: "#f5c518", width: 52, height: 276 },
+            { title: "Man's Search for Meaning", author: "Viktor E. Frankl", motif: "sun", cover: window.__VIMG[9],
+              note: "Frankl on finding meaning even in suffering — a short book that stays with you long after the last page.",
+              color: "#a8c8e0", ink: "#1d3a5f", width: 44, height: 258 },
+            { title: "Seeds of Greatness", author: "Denis Waitley", motif: "sprout", cover: window.__VIMG[10],
+              note: "The one on Franco's nightstand right now — Waitley on growing, seed by seed, into your best life.",
+              color: "#f0ead8", ink: "#1d4e89", width: 48, height: 266 },
+            { title: "Shadow Cell", author: "Andy Bustamante", motif: "eye", cover: window.__VIMG[11],
+              note: "A former CIA officer's spy thriller — the kind of book that makes you check over your shoulder.",
+              color: "#b3232a", ink: "#fdf9ee", width: 50, height: 272 },
+            { title: "Confessions", author: "St. Augustine", motif: "flame", cover: window.__VIMG[12],
+              note: "Augustine's own story of a restless heart — and Franco's confirmation saint, so this one is personal.",
+              color: "#43301f", ink: "#f3d98b", width: 46, height: 262 }
+          ]
+        },
+        {
+          key: "vikki", owner: "Vikki",
+          heading: "Vikki's shelf", plaque: "Vikki's Bookshelf",
+          sub: "Vikki's shelf is just getting started — one favorite so far, with more on the way. Tap the spine and the book comes forward; tap it again to slide it back home.",
+          books: [
+            { title: "The Power of Positive Thinking", author: "Norman Vincent Peale", year: "1952", motif: "sunrise", cover: window.__VIMG[13],
+              note: "The first book on Vikki's shelf — Peale's classic on faith, confidence, and expecting good things. More of her favorites are on their way.",
+              color: "#a4262c", ink: "#fdf3d8", width: 50, height: 270 }
+          ]
+        }
       ];
 
       /* Shared movie posters — Franco and Vikki together.
-         { title, subtitle, tagline, year, meta, note, art } */
+         { title, subtitle, tagline, year, meta, note, art, poster,
+           watch } — poster is the real one-sheet image. */
       var MOVIES = [
-        { title: "Zero A.D.", subtitle: "The Birth of Christ", art: "zeroad",
+        { title: "Zero A.D.", subtitle: "The Birth of Christ", art: "zeroad", poster: window.__VIMG[14],
           tagline: "A star rises over Bethlehem",
           year: "2026",
           meta: "Angel Studios · In theaters December 11, 2026",
-          note: "Angel Studios' Nativity epic: as Herod's terror erupts, Mary and Joseph must protect the child promised to save the world. It just opened — top of our list this Christmas." }
+          note: "Angel Studios' Nativity epic: as Herod's terror erupts, Mary and Joseph must protect the child promised to save the world. It just opened — top of our list this Christmas.",
+          watch: [
+            { name: "In theaters now", how: "Opened December 11, 2026 — tickets & showtimes", url: "https://www.angel.com/movies/zero-ad?gad_campaignid=24353421970&utm_content&utm_id&utm_term" },
+            { name: "Angel app", how: "Streaming after the theatrical run — no date announced yet" }
+          ] }
       ];
 
       /* Shared VHS shelf — Franco and Vikki together.
-         { title, years, note, color, ink, width, height, motif } */
+         { title, years, note, color, ink, width, height, motif,
+           cover, watch } — cover is the show's real key art. */
       var SERIES = [
-        { title: "The Chosen", years: "2019 – present", motif: "chosen",
+        { title: "The Chosen", years: "2019 – present", motif: "chosen", cover: window.__VIMG[15],
           note: "The life of Jesus through the eyes of the people who met Him. If you start one show this Christmas, start here.",
-          color: "#8a5a33", ink: "#fdf6e3", width: 58, height: 292 },
-        { title: "House of the Dragon", years: "2022 – present", motif: "dragon",
+          color: "#8a5a33", ink: "#fdf6e3", width: 58, height: 292,
+          watch: [
+            { name: "Prime Video", how: "Seasons 1–6 streaming" },
+            { name: "The Chosen app", how: "Seasons 1–5 free", url: "https://watch.thechosen.tv/" },
+            { name: "BYUtv", how: "Free with ads" }
+          ] },
+        { title: "House of the Dragon", years: "2022 – present", motif: "dragon", cover: window.__VIMG[16],
           note: "Dragons, thrones, and a family tearing itself apart — HBO's Targaryen saga, best watched with someone to gasp with.",
-          color: "#17130f", ink: "#e8dcc0", width: 60, height: 298 },
-        { title: "Rick and Morty", years: "2013 – present", motif: "portal",
+          color: "#17130f", ink: "#e8dcc0", width: 60, height: 298,
+          watch: [
+            { name: "HBO Max", how: "Seasons 1–3 streaming", url: "https://play.hbomax.com/show/c68e69d7-9317-428a-a615-cdf8fe5a2e06?season=1&utm_source=facebook&utm_medium=paid-social&utm_id=fb|120251165844840167|120251165845530167|120251165862890167" },
+            { name: "Apple TV · Fandango at Home", how: "Buy seasons to keep" }
+          ] },
+        { title: "Rick and Morty", years: "2013 – present", motif: "portal", cover: window.__VIMG[17],
           note: "A genius grandpa, his grandson, and every universe imaginable — our wildcard pick for after the cocoa.",
-          color: "#0e4a4f", ink: "#d8fff4", width: 58, height: 288 }
+          color: "#0e4a4f", ink: "#d8fff4", width: 58, height: 288,
+          watch: [
+            { name: "HBO Max", how: "All 9 seasons streaming" },
+            { name: "Hulu", how: "All 9 seasons streaming" },
+            { name: "Adult Swim", how: "Select episodes free with ads", url: "https://www.adultswim.com/rick-and-morty/" }
+          ] }
       ];
 
-      var shelfState = { book: 0, tape: 0, poster: 0 };
+      /* book remembers each shelf's pulled-forward book separately,
+         so switching shelves and coming back finds it as you left it. */
+      var shelfState = { bookshelf: "franco", book: { franco: 0, vikki: 0 }, tape: 0, poster: 0 };
 
       var MOTIFS = {
         dungeon: '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M22 92V48a28 28 0 0 1 56 0v44"/><path d="M34 92V52a16 16 0 0 1 32 0v40"/><path d="M14 92h72M22 74h12M66 74h12M22 58h12M66 58h12"/><circle cx="50" cy="30" r="4" fill="currentColor" stroke="none"/></svg>',
@@ -2440,22 +2555,51 @@
         sprout: '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M50 92V52"/><path d="M50 58C50 40 38 30 20 30c0 18 12 28 30 28Z"/><path d="M50 50c0-16 10-26 28-26 0 17-11 26-28 26Z"/><path d="M26 92h48"/></svg>',
         eye: '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M6 50c13-20 28-30 44-30s31 10 44 30c-13 20-28 30-44 30S19 70 6 50Z"/><circle cx="50" cy="50" r="15"/><circle cx="50" cy="50" r="5" fill="currentColor" stroke="none"/></svg>',
         flame: '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M50 8c6 16 22 24 22 44a22 22 0 0 1-44 0c0-12 7-18 12-27 2 6 5 9 9 11-2-10-1-19 1-28Z"/><path d="M50 92a10 10 0 0 1-10-10c0-7 6-10 10-17 4 7 10 10 10 17a10 10 0 0 1-10 10Z"/></svg>',
+        sunrise: '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M28 66a22 22 0 0 1 44 0"/><path d="M50 16v9M22 28l6 7M78 28l-6 7M12 52h10M78 52h10"/><path d="M6 66h88"/><path d="M18 79h24M58 79h24M34 90h32"/></svg>',
         chosen: '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><circle cx="50" cy="34" r="12"/><path d="M50 8v7M26 16l5 5M74 16l-5 5"/><path d="M6 74c16-14 30-18 44-10 14-8 28-4 44 10"/><path d="M6 88c16-12 30-15 44-8 14-7 28-4 44 8"/></svg>',
         dragon: '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M18 84c16-4 24-14 26-30l-14 6 8-16-16 4 12-14c10 4 16 12 18 22 8-8 18-12 30-10-6 4-9 9-10 15 6-2 10 0 14 4-12 12-28 18-44 16-8 6-16 8-24 3Z"/><circle cx="40" cy="42" r="2.6" fill="currentColor" stroke="none"/><path d="M64 74c6 2 10 6 12 12M56 76c4 4 6 8 6 14"/></svg>',
         portal: '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><circle cx="50" cy="50" r="38" stroke-dasharray="10 7"/><circle cx="50" cy="50" r="27"/><circle cx="50" cy="50" r="16" stroke-dasharray="7 6"/><circle cx="50" cy="50" r="5" fill="currentColor" stroke="none"/><path d="M82 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="currentColor" stroke="none"/></svg>'
       };
 
-      function shelfDetailHTML(kicker, title, by, note) {
+      function watchHTML(watch) {
+        if (!watch || !watch.length) return "";
+        var chips = watch.map(function (w) {
+          var inner = "<strong>" + esc(w.name) + "</strong><span>" + esc(w.how) + "</span>";
+          return w.url
+            ? '<a class="watch-chip" href="' + esc(w.url) + '" target="_blank" rel="noopener noreferrer">' + inner + "</a>"
+            : '<span class="watch-chip">' + inner + "</span>";
+        }).join("");
+        return '<div class="watch"><p class="watch-title">Where to watch</p>' +
+          '<div class="watch-chips">' + chips + "</div>" +
+          '<p class="watch-note">US availability checked December 2026 — catalogs can change.</p></div>';
+      }
+
+      function shelfDetailHTML(kicker, title, by, note, watch) {
         return '<p class="detail-kicker">' + esc(kicker) + "</p>" +
           "<h3>" + esc(title) + "</h3>" +
           '<p class="detail-by">' + esc(by) + "</p>" +
-          '<p class="detail-note">' + esc(note) + "</p>";
+          '<p class="detail-note">' + esc(note) + "</p>" +
+          watchHTML(watch);
       }
 
       /* ----- Library Cottage ----- */
-      function renderBookshelf() {
-        var books = BOOKS.map(function (b, i) {
-          var out = i === shelfState.book;
+      function currentBookshelf() {
+        for (var i = 0; i < BOOKSHELVES.length; i++) {
+          if (BOOKSHELVES[i].key === shelfState.bookshelf) return BOOKSHELVES[i];
+        }
+        return BOOKSHELVES[0];
+      }
+
+      function bookByLine(b) {
+        return "by " + b.author + (b.year ? " · " + b.year : "");
+      }
+
+      /* One shelf's bookcase + detail. A shelf with fewer than three
+         books gets dashed ghost spines holding the empty slots. */
+      function bookshelfBodyHTML(shelf) {
+        var pulled = shelfState.book[shelf.key];
+        var books = shelf.books.map(function (b, i) {
+          var out = i === pulled;
           return '<button type="button" class="book' + (out ? " is-out" : "") + '" data-book="' + i + '" ' +
             'aria-pressed="' + out + '" aria-label="' + esc(b.title) + " by " + esc(b.author) + (out ? " — tap to slide it back" : " — tap to pull it forward") + '" ' +
             'style="--c:' + b.color + ";--ink-on:" + b.ink + ";--w:" + b.width + "px;--h:" + b.height + 'px">' +
@@ -2463,43 +2607,85 @@
               '<span class="book-spine-title">' + esc(b.title) + "</span>" +
               '<span class="book-spine-author">' + esc(b.author) + "</span>" +
             "</span>" +
-            '<span class="book-cover" aria-hidden="true">' +
-              '<span class="cover-motif">' + (MOTIFS[b.motif] || "") + "</span>" +
-              '<span class="cover-title">' + esc(b.title) + "</span>" +
-              '<span class="cover-author">' + esc(b.author) + "</span>" +
-            "</span>" +
+            (b.cover
+              ? '<span class="book-cover has-art" aria-hidden="true"><img class="cover-art" src="' + esc(b.cover) + '" alt="" loading="lazy" /></span>'
+              : '<span class="book-cover" aria-hidden="true">' +
+                  '<span class="cover-motif">' + (MOTIFS[b.motif] || "") + "</span>" +
+                  '<span class="cover-title">' + esc(b.title) + "</span>" +
+                  '<span class="cover-author">' + esc(b.author) + "</span>" +
+                "</span>") +
           "</button>";
-        }).join("");
-        var first = BOOKS[shelfState.book];
-        return '<section class="shelf-section" aria-label="Franco\'s bookshelf">' +
-          '<div class="shelf-head"><h2>Franco&rsquo;s shelf</h2></div>' +
-          '<p class="shelf-sub">A few favorites to start — the full list is on its way. Tap a spine and the book comes forward; tap it again to slide it back home.</p>' +
+        });
+        var ghosts = ["More coming", "Save a spot"];
+        while (books.length < 3) {
+          var ghost = '<span class="book-ghost" aria-hidden="true"><span>' + (ghosts[books.length - shelf.books.length] || "More coming") + "</span></span>";
+          if (books.length % 2 === 1) books.unshift(ghost); else books.push(ghost);
+        }
+        var first = shelf.books[pulled];
+        return '<div class="shelf-head"><h2>' + esc(shelf.heading) + "</h2></div>" +
+          '<p class="shelf-sub">' + esc(shelf.sub) + "</p>" +
           '<div class="bookcase"><div class="bookcase-lights" aria-hidden="true"></div>' +
-            '<div class="book-row" id="bookRow">' + books + "</div>" +
-            '<div class="bookcase-shelf"><span class="bookcase-plaque">Franco&rsquo;s Bookshelf</span></div>' +
+            '<div class="book-row" id="bookRow">' + books.join("") + "</div>" +
+            '<div class="bookcase-shelf"><span class="bookcase-plaque">' + esc(shelf.plaque) + "</span></div>" +
           "</div>" +
           '<div class="shelf-detail" id="bookDetail" aria-live="polite">' +
-            shelfDetailHTML("Now pulled forward", first.title, "by " + first.author, first.note) +
-          "</div>" +
+            (first
+              ? shelfDetailHTML("Now pulled forward", first.title, bookByLine(first), first.note)
+              : shelfDetailHTML("The shelf is yours", "Pick a spine", shelf.owner + "'s favorites", "Tap any book on the shelf and it will come forward to meet you.")) +
+          "</div>";
+      }
+
+      function renderBookshelf() {
+        var toggle = BOOKSHELVES.map(function (shelf) {
+          var active = shelf.key === shelfState.bookshelf;
+          var count = shelf.books.length + (shelf.books.length === 1 ? " book" : " books") + " · more coming";
+          return '<button type="button" data-bookshelf="' + shelf.key + '" aria-pressed="' + active + '"' +
+            (active ? ' class="is-active"' : "") + ">" +
+            esc(shelf.heading) + "<small>" + count + "</small></button>";
+        }).join("");
+        return '<section class="shelf-section" aria-label="Franco and Vikki\'s bookshelves">' +
+          '<div class="shelf-toggle" role="group" aria-label="Choose a bookshelf">' + toggle + "</div>" +
+          '<div class="bookshelf-body" id="bookshelfBody">' + bookshelfBodyHTML(currentBookshelf()) + "</div>" +
         "</section>";
       }
 
+      function switchBookshelf(key) {
+        if (key === shelfState.bookshelf) return;
+        var known = BOOKSHELVES.some(function (shelf) { return shelf.key === key; });
+        if (!known) return;
+        shelfState.bookshelf = key;
+        document.querySelectorAll("[data-bookshelf]").forEach(function (btn) {
+          var active = btn.getAttribute("data-bookshelf") === key;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-pressed", String(active));
+        });
+        var body = document.getElementById("bookshelfBody");
+        if (!body) return;
+        body.innerHTML = bookshelfBodyHTML(currentBookshelf());
+        if (!crateReducedMotion()) {
+          body.classList.remove("is-fading");
+          void body.offsetWidth;
+          body.classList.add("is-fading");
+        }
+      }
+
       function pickBook(i) {
+        var shelf = currentBookshelf();
         var row = document.getElementById("bookRow");
         var detail = document.getElementById("bookDetail");
         if (!row || !detail) return;
-        shelfState.book = shelfState.book === i ? -1 : i;
+        shelfState.book[shelf.key] = shelfState.book[shelf.key] === i ? -1 : i;
         row.querySelectorAll(".book").forEach(function (el, j) {
-          var out = j === shelfState.book;
+          var out = j === shelfState.book[shelf.key];
           el.classList.toggle("is-out", out);
           el.setAttribute("aria-pressed", String(out));
-          el.setAttribute("aria-label", BOOKS[j].title + " by " + BOOKS[j].author + (out ? " — tap to slide it back" : " — tap to pull it forward"));
+          el.setAttribute("aria-label", shelf.books[j].title + " by " + shelf.books[j].author + (out ? " — tap to slide it back" : " — tap to pull it forward"));
         });
-        if (shelfState.book === -1) {
-          detail.innerHTML = shelfDetailHTML("The shelf is yours", "Pick a spine", "Franco's favorites", "Tap any book on the shelf and it will come forward to meet you.");
+        if (shelfState.book[shelf.key] === -1) {
+          detail.innerHTML = shelfDetailHTML("The shelf is yours", "Pick a spine", shelf.owner + "'s favorites", "Tap any book on the shelf and it will come forward to meet you.");
         } else {
-          var b = BOOKS[shelfState.book];
-          detail.innerHTML = shelfDetailHTML("Now pulled forward", b.title, "by " + b.author, b.note);
+          var b = shelf.books[shelfState.book[shelf.key]];
+          detail.innerHTML = shelfDetailHTML("Now pulled forward", b.title, bookByLine(b), b.note);
         }
       }
 
@@ -2534,6 +2720,10 @@
       }
 
       function posterCardHTML(m) {
+        if (m.poster) {
+          return '<img class="poster-img" src="' + esc(m.poster) + '" alt="' +
+            esc(m.title + (m.subtitle ? ": " + m.subtitle : "") + " — official theatrical poster") + '" />';
+        }
         return posterArt(m) +
           '<div class="poster-credits">' +
             '<p class="poster-title">' + esc(m.title) + "</p>" +
@@ -2561,7 +2751,7 @@
             '<button type="button" class="poster-arrow poster-arrow-next" data-poster-next aria-label="Flip to the next poster"' + (many ? "" : " disabled") + ">›</button>" +
           "</div>" +
           '<div class="shelf-detail" id="posterDetail" aria-live="polite">' +
-            shelfDetailHTML("Poster " + (shelfState.poster + 1) + " of " + MOVIES.length + (many ? "" : " · more coming"), m.title + " (" + m.year + ")", m.meta, m.note) +
+            shelfDetailHTML("Poster " + (shelfState.poster + 1) + " of " + MOVIES.length + (many ? "" : " · more coming"), m.title + " (" + m.year + ")", m.meta, m.note, m.watch) +
           "</div>" +
           '<p class="shelf-hint">' + (many ? "Swipe, tap the arrows, or use your ← → keys to flip." : "The next poster joins the shelf soon — check back before movie night.") + "</p>" +
         "</section>";
@@ -2584,7 +2774,7 @@
           }
         }
         if (detail) {
-          detail.innerHTML = shelfDetailHTML("Poster " + (shelfState.poster + 1) + " of " + MOVIES.length, m.title + " (" + m.year + ")", m.meta, m.note);
+          detail.innerHTML = shelfDetailHTML("Poster " + (shelfState.poster + 1) + " of " + MOVIES.length, m.title + " (" + m.year + ")", m.meta, m.note, m.watch);
         }
       }
 
@@ -2621,12 +2811,17 @@
               "</span>" +
               '<span class="tape-vhs-mark">VHS</span>' +
             "</span>" +
-            '<span class="tape-cover" aria-hidden="true">' +
-              '<span class="tape-play-mark">▶ PLAY</span>' +
-              '<span class="cover-motif">' + (MOTIFS[t.motif] || "") + "</span>" +
-              '<span class="cover-title">' + esc(t.title) + "</span>" +
-              '<span class="cover-years">' + esc(t.years) + "</span>" +
-            "</span>" +
+            (t.cover
+              ? '<span class="tape-cover has-art" aria-hidden="true">' +
+                  '<img class="cover-art" src="' + esc(t.cover) + '" alt="" loading="lazy" />' +
+                  '<span class="tape-play-mark">▶ PLAY</span>' +
+                "</span>"
+              : '<span class="tape-cover" aria-hidden="true">' +
+                  '<span class="tape-play-mark">▶ PLAY</span>' +
+                  '<span class="cover-motif">' + (MOTIFS[t.motif] || "") + "</span>" +
+                  '<span class="cover-title">' + esc(t.title) + "</span>" +
+                  '<span class="cover-years">' + esc(t.years) + "</span>" +
+                "</span>") +
           "</button>";
         }).join("");
         var first = SERIES[shelfState.tape];
@@ -2639,7 +2834,7 @@
             '<div class="vhs-shelf-plank"><span class="rewind-sticker">Be kind · Rewind</span></div>' +
           "</div>" +
           '<div class="shelf-detail" id="tapeDetail" aria-live="polite">' +
-            shelfDetailHTML("Now showing", first.title, first.years, first.note) +
+            shelfDetailHTML("Now showing", first.title, first.years, first.note, first.watch) +
           "</div>" +
         "</section>";
       }
@@ -2659,7 +2854,7 @@
           detail.innerHTML = shelfDetailHTML("Tracking…", "Pick a tape", "Franco & Vikki's shelf", "Tap any tape on the shelf and it will pull forward, ready to play.");
         } else {
           var t = SERIES[shelfState.tape];
-          detail.innerHTML = shelfDetailHTML("Now showing", t.title, t.years, t.note);
+          detail.innerHTML = shelfDetailHTML("Now showing", t.title, t.years, t.note, t.watch);
         }
       }
 
@@ -2794,6 +2989,8 @@
         if (ev.target.closest("[data-vinyl-next]")) { playTrack(vinylState.list, vinylState.index + 1); return; }
         if (ev.target.closest("[data-vinyl-prev]")) { playTrack(vinylState.list, vinylState.index - 1); return; }
 
+        var shelfBtn = ev.target.closest("[data-bookshelf]");
+        if (shelfBtn) { switchBookshelf(shelfBtn.getAttribute("data-bookshelf")); return; }
         var bookBtn = ev.target.closest("[data-book]");
         if (bookBtn) { pickBook(parseInt(bookBtn.getAttribute("data-book"), 10)); return; }
         var tapeBtn = ev.target.closest("[data-tape]");
