@@ -114,6 +114,86 @@
       @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
       @media (prefers-reduced-motion: reduce) { .hero-hint .arrow { animation: none; } }
 
+      /* ---------- Collapsing banner + home tabs ----------
+         The full hero banner scrolls away; once scrolling starts, a
+         short "Christmas 2026" bar slides in and sticks to the very
+         top, with the tab bar docked right below it. Tapping the
+         short bar returns to the postcard and the full banner. */
+      :root { --mini-h: calc(52px + env(safe-area-inset-top, 0px)); }
+      .mini-banner {
+        position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+        height: var(--mini-h);
+        padding: env(safe-area-inset-top, 0px) 1rem 0;
+        display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+        background: linear-gradient(180deg, #173d2c, var(--pine-deep));
+        color: #fdf9ee; border: 0; border-bottom: 2px solid rgba(243, 217, 139, 0.65);
+        box-shadow: 0 10px 26px rgba(10, 26, 19, 0.35);
+        font: inherit; cursor: pointer;
+        transform: translateY(-110%); visibility: hidden;
+        transition: transform 0.38s cubic-bezier(0.22, 0.9, 0.28, 1), visibility 0s linear 0.38s;
+      }
+      body.is-scrolled .mini-banner {
+        transform: translateY(0); visibility: visible;
+        transition: transform 0.38s cubic-bezier(0.22, 0.9, 0.28, 1);
+      }
+      .mini-banner .mini-star { color: #f3d98b; font-size: 0.95rem; line-height: 1; }
+      .mini-banner .mini-title {
+        font-family: "Playfair Display", Georgia, serif; font-weight: 900;
+        font-size: 1.22rem; letter-spacing: 0.04em; line-height: 1;
+      }
+      .mini-banner .mini-title em { font-style: italic; color: #f3d98b; }
+      .mini-banner .mini-home {
+        font-size: 0.78rem; font-weight: 800; letter-spacing: 0.05em;
+        color: #cfd8cc; border: 1px solid rgba(243, 217, 139, 0.5);
+        border-radius: 999px; padding: 0.22rem 0.6rem; white-space: nowrap;
+      }
+      @media (max-width: 420px) { .mini-banner .mini-home { display: none; } }
+      @media (prefers-reduced-motion: reduce) {
+        .mini-banner, body.is-scrolled .mini-banner { transition: none; }
+      }
+
+      .home-tabs-wrap {
+        position: sticky; top: 0; z-index: 50;
+        padding: 0.7rem 1rem 0.75rem;
+        background: color-mix(in srgb, var(--bg) 88%, transparent);
+        -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--line);
+      }
+      body.is-scrolled .home-tabs-wrap { top: var(--mini-h); }
+      .home-tabs {
+        max-width: 880px; margin: 0 auto; padding: 0.35rem;
+        display: grid; grid-template-columns: 0.9fr 1fr 1fr 1.35fr; gap: 0.35rem;
+        background: var(--surface); border: 1.5px solid var(--line);
+        border-radius: 24px; box-shadow: var(--shadow);
+      }
+      .home-tab {
+        border: 0; background: transparent; color: var(--ink); cursor: pointer;
+        font: inherit; font-weight: 800; font-size: 0.98rem; line-height: 1.18;
+        border-radius: 18px; padding: 0.55rem 0.35rem; min-height: 3.4rem;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.14rem;
+        transition: background 0.18s ease, color 0.18s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .home-tab .tab-mark { font-size: 0.82rem; line-height: 1; color: var(--berry); }
+      @media (prefers-color-scheme: dark) { .home-tab .tab-mark { color: var(--gold); } }
+      .home-tab:hover { background: var(--surface-2); }
+      .home-tab[aria-selected="true"] {
+        background: linear-gradient(160deg, #2c5f4a, var(--pine-deep));
+        color: #fdf9ee; box-shadow: 0 8px 18px rgba(18, 53, 40, 0.35);
+      }
+      .home-tab[aria-selected="true"] .tab-mark { color: #f3d98b; }
+      @media (max-width: 520px) {
+        .home-tabs-wrap { padding-left: 0.6rem; padding-right: 0.6rem; }
+        .home-tabs { grid-template-columns: 0.85fr 0.95fr 1fr 1.3fr; border-radius: 20px; }
+        .home-tab { font-size: 0.86rem; padding: 0.5rem 0.2rem; min-height: 3.6rem; }
+      }
+      @media (prefers-reduced-motion: reduce) { .home-tab { transition: none; } }
+
+      .tab-panel { padding-top: 1.9rem; scroll-margin-top: calc(var(--mini-h) + 5.5rem); }
+      .tab-panel:not([hidden]) { animation: panelIn 0.38s ease both; }
+      @keyframes panelIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) { .tab-panel:not([hidden]) { animation: none; } }
+
       /* ---------- Layout ---------- */
       .wrap { max-width: 1080px; margin: 0 auto; padding: 0 1.25rem; }
       section { padding: 3.2rem 0 0.5rem; }
@@ -821,6 +901,82 @@
       }
       .np-btn:hover { background: rgba(253,249,238,.18); }
 
+      /* ---------- Music House, compact ----------
+         Straight to the music: a slim header strip (no tall room
+         photo, no intro paragraphs), the player deck with the first
+         record already on the turntable, then the crate — all
+         tightened so a phone needs little scrolling. */
+      .house-main--music { padding-top: 0.9rem; }
+      .music-top {
+        display: flex; align-items: center; flex-wrap: wrap; gap: 0.55rem 1rem;
+        padding: 0.8rem 1rem; border-radius: var(--radius);
+        background:
+          linear-gradient(100deg, rgba(20, 12, 5, 0.82), rgba(20, 12, 5, 0.45) 62%, rgba(20, 12, 5, 0.25)),
+          var(--vimg-4) center 38% / cover no-repeat;
+        border: 1px solid rgba(243, 217, 139, 0.4);
+        box-shadow: var(--shadow); color: #fdf9ee;
+      }
+      .music-top .back-btn { padding: 0.45rem 0.85rem; font-size: 0.92rem; }
+      .music-heading { flex: 1; min-width: 11rem; }
+      .music-heading .room-house { color: #f3d98b; }
+      .music-heading h1 {
+        font-family: "Playfair Display", Georgia, serif; font-weight: 900;
+        font-size: clamp(1.45rem, 5vw, 2rem); line-height: 1.08; margin: 0;
+        text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+      }
+      .music-heading h1:focus { outline: none; }
+      .music-heading p { margin: 0.15rem 0 0; font-size: 0.94rem; font-weight: 700; color: #efe9d6; }
+      @media (max-width: 560px) { .music-heading p { display: none; } }
+      .house-main--music .player-deck { margin-top: 0.8rem; }
+      .house-main--music .house-nav { margin-top: 1.3rem; }
+      /* The crate is a <section>, but it must not inherit the tall
+         page-section padding — that was most of the chunk. */
+      .crate-section { padding-top: 0; margin-top: 1.15rem; }
+      .crate-head { align-items: baseline; justify-content: space-between; margin-bottom: 0.55rem; }
+      .crate-head h2 { font-size: clamp(1.3rem, 4.5vw, 1.7rem); }
+      .crate-sub { margin: 0; font-size: 0.92rem; max-width: 30rem; }
+      .crate-toggle { margin-bottom: 0.7rem; }
+      .crate-toggle button { padding: 0.45rem 0.6rem; }
+      .crate-jump-row { margin: 0; }
+      .crate-jump { margin-bottom: 0.7rem; }
+      .crate-info { margin-top: 0.8rem; }
+      .crate-title { min-height: 0; font-size: clamp(1.3rem, 4.8vw, 1.8rem); }
+      .crate-artist { margin-bottom: 0.6rem; }
+      .crate-progress { margin-bottom: 0.75rem; }
+      .crate-hint { margin-top: 0.6rem; font-size: 0.88rem; }
+      .vinyl-badge { margin-bottom: 0.5rem; }
+
+      @media (max-width: 819px) {
+        /* Deck goes side-by-side on a phone: album art + record on
+           the left, title and controls on the right. */
+        .player-deck { grid-template-columns: 124px minmax(0, 1fr); }
+        .player-deck.is-blocked { grid-template-columns: minmax(0, 1fr); }
+        .player-screen { aspect-ratio: auto; min-height: 172px; }
+        .deck-vinyl { width: 68%; right: -8%; }
+        .deck-play-badge { width: 44px; height: 44px; left: 0.6rem; bottom: 0.6rem; font-size: 1.05rem; }
+        .player-info { padding: 0.85rem 0.9rem 0.9rem; }
+        .np-kicker { font-size: 0.62rem; letter-spacing: 0.11em; margin-bottom: 0.25rem; }
+        .np-title { font-size: 1.18rem; line-height: 1.16; }
+        .np-artist { font-size: 0.94rem; margin-bottom: 0.55rem; }
+        .yt-progress-wrap { margin-bottom: 0.55rem; }
+        .player-controls { gap: 0.32rem; flex-wrap: nowrap; }
+        .pctl { padding: 0.45rem 0.52rem; font-size: 0.84rem; gap: 0.25rem; white-space: nowrap; }
+        #npYoutube { display: none; }
+        .player-hint { margin-top: 0.6rem; font-size: 0.86rem; }
+        .player-blocked { padding: 0.9rem 1rem; }
+        .player-blocked .vinyl { width: 42px; }
+      }
+      @media (max-width: 560px) {
+        .crate-stage { height: 308px; }
+        .crate-record { width: min(57vw, 300px); bottom: 46px; }
+        .crate-front { height: 60px; }
+        .crate-front-label { padding: 0 3rem; font-size: 0.8rem; }
+        .crate-arrow { width: 44px; height: 44px; top: 40%; }
+        .crate-play { padding: 0.65rem 1.4rem; }
+        .crate-toggle button { font-size: 0.95rem; }
+        .crate-toggle button small { font-size: 0.68rem; }
+      }
+
       /* ---------- Library Cottage: Franco's & Vikki's bookshelves ----------
          Upright spines on a wooden shelf, like the real thing.
          A toggle (like the Music House crate) switches between
@@ -1230,12 +1386,28 @@
         <p class="hero-greeting">From our home to yours · Christmas 2026</p>
         <h1>Christmas with<br />the <em>Carbajals</em></h1>
         <p class="hero-sub">A little something from Franco &amp; Vikki to the families we love — the songs, stories, and screens that fill our home this time of year, gathered in one snowy little village.</p>
-        <p class="hero-hint">Tap a house in the village to step inside <span class="arrow" aria-hidden="true">↓</span></p>
+        <p class="hero-hint">Start with our postcard below — then pick a tab to explore <span class="arrow" aria-hidden="true">↓</span></p>
       </div>
     </header>
 
+    <button type="button" class="mini-banner" id="miniBanner" aria-label="Christmas 2026 — back to the postcard and the top of the page">
+      <span class="mini-star" aria-hidden="true">✦</span>
+      <span class="mini-title">Christmas <em>2026</em></span>
+      <span class="mini-star" aria-hidden="true">✦</span>
+      <span class="mini-home" aria-hidden="true">⌂ Postcard</span>
+    </button>
+
+    <div class="home-tabs-wrap" id="homeTabsWrap">
+      <div class="home-tabs" role="tablist" aria-label="Christmas with the Carbajals">
+        <button type="button" class="home-tab" role="tab" id="tab-home" data-tab="home" aria-selected="true" aria-controls="panel-home"><span class="tab-mark" aria-hidden="true">✉</span>Postcard</button>
+        <button type="button" class="home-tab" role="tab" id="tab-village" data-tab="village" aria-selected="false" aria-controls="village-scene" tabindex="-1"><span class="tab-mark" aria-hidden="true">⌂</span>Village</button>
+        <button type="button" class="home-tab" role="tab" id="tab-road" data-tab="road" aria-selected="false" aria-controls="panel-road" tabindex="-1"><span class="tab-mark" aria-hidden="true">✦</span>Road Trip</button>
+        <button type="button" class="home-tab" role="tab" id="tab-mass" data-tab="mass" aria-selected="false" aria-controls="panel-mass" tabindex="-1"><span class="tab-mark" aria-hidden="true">✚</span>Christmas Eve Mass</button>
+      </div>
+    </div>
+
     <main class="wrap">
-      <section id="village-scene" aria-labelledby="village-h">
+      <section class="tab-panel" id="village-scene" role="tabpanel" aria-labelledby="tab-village" hidden>
         <div class="sec-head">
           <div class="holly" aria-hidden="true">
             <svg width="26" height="18" viewBox="0 0 26 18" fill="none"><path d="M1 9c4-5 8-6 12-2C9 12 5 13 1 9Z" fill="#2c5f4a"/><circle cx="15" cy="10" r="3.2" fill="currentColor"/><circle cx="20" cy="7" r="2.6" fill="currentColor"/><circle cx="20.5" cy="13" r="2.4" fill="currentColor"/></svg>
@@ -1260,7 +1432,7 @@
         </nav>
       </section>
 
-      <section aria-labelledby="letter-h">
+      <section class="tab-panel" id="panel-home" role="tabpanel" aria-labelledby="tab-home">
         <div class="letter" role="img" aria-label="A Christmas postcard from Franco and Vikki Carbajal in San Antonio to their family">
           <div class="airmail" aria-hidden="true"></div>
           <div class="postcard-top">
@@ -1293,7 +1465,7 @@
         </div>
       </section>
 
-      <section aria-labelledby="journey-h">
+      <section class="tab-panel" id="panel-road" role="tabpanel" aria-labelledby="tab-road" hidden>
         <div class="sec-head">
           <div class="holly" aria-hidden="true">
             <svg width="26" height="18" viewBox="0 0 26 18" fill="none"><path d="M1 9c4-5 8-6 12-2C9 12 5 13 1 9Z" fill="#2c5f4a"/><circle cx="15" cy="10" r="3.2" fill="currentColor"/><circle cx="20" cy="7" r="2.6" fill="currentColor"/><circle cx="20.5" cy="13" r="2.4" fill="currentColor"/></svg>
@@ -1365,7 +1537,7 @@
         </div>
       </section>
 
-      <section aria-labelledby="mass-h">
+      <section class="tab-panel" id="panel-mass" role="tabpanel" aria-labelledby="tab-mass" hidden>
         <div class="mass-card">
           <figure class="mass-photo">
             <img src="" data-vimg="3" alt="St. Ann Catholic Parish in Coppell, Texas — a Spanish Colonial church with twin bell towers, gleaming copper domes, red tile roofs, and a round rose window" width="975" height="325" />
@@ -1418,6 +1590,7 @@
         var u=window.__VIMG[+el.getAttribute("data-vimg")];
         if(el.tagName.toLowerCase()==="image"){el.setAttribute("href",u);}else{el.src=u;}
       });
+      document.documentElement.style.setProperty("--vimg-4","url("+window.__VIMG[4]+")");
     </script>
     <script>
       /* ============================================================
@@ -1670,13 +1843,13 @@
         if (badge) {
           badge.classList.toggle("is-shown", frontCurrent);
           var badgeText = document.getElementById("crateBadgeText");
-          if (badgeText) badgeText.textContent = vinylState.playing ? "Now playing" : "Paused";
+          if (badgeText) badgeText.textContent = vinylState.playing ? "Now playing" : vinylState.started ? "Paused" : "On the turntable";
           badge.classList.toggle("is-playing", frontCurrent && vinylState.playing);
         }
         var playBtn = document.getElementById("cratePlayBtn");
         if (playBtn) {
           playBtn.textContent = frontCurrent
-            ? (vinylState.blocked ? "▶ Play on YouTube" : vinylState.playing ? "⏸ Pause" : "▶ Resume")
+            ? (vinylState.blocked && vinylState.started ? "▶ Play on YouTube" : vinylState.playing ? "⏸ Pause" : vinylState.started ? "▶ Resume" : "▶ Play this record")
             : "▶ Play this record";
           playBtn.setAttribute("aria-label",
             (frontCurrent && vinylState.playing ? "Pause " : "Play ") + track[0] + " by " + track[1]);
@@ -1684,7 +1857,7 @@
         var jump = document.getElementById("crateJump");
         if (jump) {
           var nowTrack = currentTrack();
-          jump.hidden = !nowTrack || frontCurrent;
+          jump.hidden = !nowTrack || frontCurrent || !vinylState.started;
           if (nowTrack) {
             jump.textContent = "♪ Jump to now playing — " + nowTrack[0];
             jump.setAttribute("aria-label", "Jump to the now playing record, " + nowTrack[0] + " by " + nowTrack[1]);
@@ -1760,6 +1933,28 @@
       function switchCrate(listKey) {
         if (listKey === crateState.list) return;
         transitionCrateTo(listKey, crateState.indexes[listKey] || 0, 0, false);
+        /* Nothing playing yet: the deck follows the crate, so the
+           record ready to play is always the one in front. */
+        if (!vinylState.started) preloadFrontRecord();
+      }
+
+      /* Put the crate's front record on the turntable, ready to go:
+         thumbnail art, title, and controls live, but nothing plays
+         until a tap (autoplay would be refused anyway). Tapping
+         Play, the art, or the front record starts it through the
+         usual playTrack path. */
+      function preloadFrontRecord() {
+        var pl = playlistByKey(crateState.list);
+        if (!pl) return;
+        vinylState.list = crateState.list;
+        vinylState.index = crateIndex();
+        vinylState.playing = false;
+        vinylState.started = false;
+        vinylState.wantPlay = false;
+        vinylState.frame = null;
+        vinylState.everPlayed = false;
+        resetProgress();
+        setVinylUI();
       }
 
       /* Playback moved (deck Prev/Next, auto-advance): the crate
@@ -1994,8 +2189,8 @@
           "</div>";
         html +=
           '<section class="crate-section" id="crateSection" aria-label="Record crate">' +
-            '<div class="crate-head"><h2>Flip through the crate</h2></div>' +
-            '<p class="crate-sub">One record at a time, like thumbing through a crate at the record store. Swipe, tap the arrows, or use your ← → keys to flip — tap the front record to play it here, or <a id="cratePlaylistLink" href="#" target="_blank" rel="noopener">open the playlist on YouTube Music ↗</a>.</p>' +
+            '<div class="crate-head"><h2>Flip through the crate</h2>' +
+            '<p class="crate-sub">Swipe or tap the arrows to flip — tap the front record to play it here, or <a id="cratePlaylistLink" href="#" target="_blank" rel="noopener">open the playlist on YouTube Music ↗</a>.</p></div>' +
             '<div class="crate-toggle" role="group" aria-label="Choose a crate">' +
               '<button type="button" data-crate-list="franco" aria-pressed="true">Franco&rsquo;s crate<small>“Christmas 2026” · 24 records</small></button>' +
               '<button type="button" data-crate-list="vikki" aria-pressed="false">Vikki&rsquo;s crate<small>“Christmas Remix” · 5 records</small></button>' +
@@ -2066,7 +2261,7 @@
          plays that exact track on YouTube. Once blocked is detected,
          tapping any vinyl opens that track on YouTube directly. */
       var vinylState = {
-        list: null, index: -1, playing: false, frame: null, endedFrame: null,
+        list: null, index: -1, playing: false, started: false, frame: null, endedFrame: null,
         ready: false, blocked: false, readyTimer: null, stuckTimer: null,
         wantPlay: false, everPlayed: false,
         currentTime: 0, duration: 0, loadedFraction: 0, scrubbing: false
@@ -2109,6 +2304,8 @@
         var total = document.getElementById("ytDuration");
         var bar = document.getElementById("ytProgress");
         var mini = document.getElementById("npProgressFill");
+        var wrap = document.getElementById("ytProgressWrap");
+        if (wrap) wrap.hidden = vinylState.blocked || !(dur > 0);
         if (fill) fill.style.width = pct + "%";
         if (knob) knob.style.left = pct + "%";
         if (buffer) buffer.style.width = Math.min(100, vinylState.loadedFraction * 100) + "%";
@@ -2134,7 +2331,7 @@
         updateCrateUI();
         var bar = document.getElementById("npBar");
         if (bar) {
-          bar.hidden = !track;
+          bar.hidden = !track || !vinylState.started;
           bar.classList.toggle("is-playing", !!track && vinylState.playing);
           bar.classList.toggle("is-paused", !!track && !vinylState.playing);
         }
@@ -2170,6 +2367,8 @@
         if (blockedPanel) blockedPanel.hidden = !(track && vinylState.blocked);
         var screenEl = document.getElementById("playerScreen");
         if (screenEl) screenEl.classList.toggle("is-blocked", !!(track && vinylState.blocked));
+        var deckEl = document.getElementById("playerDeck");
+        if (deckEl) deckEl.classList.toggle("is-blocked", !!(track && vinylState.blocked));
         if (track) {
           var thumb = document.getElementById("npThumb");
           if (thumb) {
@@ -2209,15 +2408,16 @@
           if (artist) artist.textContent = track[1];
           if (yt) { yt.hidden = false; yt.href = watchUrl(); }
           if (hint) {
-            hint.hidden = false;
+            hint.hidden = !(vinylState.started && (vinylState.blocked || (vinylState.wantPlay && !vinylState.playing)));
             hint.textContent = vinylState.blocked
               ? "The in-page player can't start inside this frame, so records open on YouTube instead — same song, one tap."
               : "If the music doesn't start on its own, tap ▶ Play or tap the record — some phones ask for that one extra tap.";
           }
           var wrap = document.getElementById("ytProgressWrap");
-          /* No dead 0:00/0:00 bar when the embed is blocked — it
-             returns as soon as a player reports real time. */
-          if (wrap) wrap.hidden = vinylState.blocked;
+          /* No dead 0:00/0:00 bar before playback or when the embed
+             is blocked — it appears as soon as a player reports
+             real time (updateProgressUI keeps it in sync). */
+          if (wrap) wrap.hidden = vinylState.blocked || !(vinylState.duration > 0);
           updateProgressUI();
           var bt = document.getElementById("npBarTitle");
           var ba = document.getElementById("npBarArtist");
@@ -2308,6 +2508,7 @@
         index = ((index % pl.tracks.length) + pl.tracks.length) % pl.tracks.length;
         vinylState.list = listKey;
         vinylState.index = index;
+        vinylState.started = true;
         if (vinylState.blocked && !keepScroll) {
           /* In-page playback is known-blocked here: the vinyl tap
              itself opens that exact track on YouTube (inside the
@@ -2474,6 +2675,7 @@
         clearTimeout(vinylState.readyTimer);
         clearTimeout(vinylState.stuckTimer);
         vinylState.wantPlay = false;
+        vinylState.started = false;
         vinylState.frame = null;
         vinylState.endedFrame = null;
         vinylState.list = null;
@@ -3064,10 +3266,101 @@
         }
       }
 
+      /* ---------- Home tabs + collapsing banner ----------
+         The postcard is the home view. The tab bar below the banner
+         switches between it, the village scene, the road trip, and
+         the Christmas Eve Mass invitation — one panel at a time,
+         never one long stack. Once scrolling starts, the full hero
+         banner gives way to the short sticky "Christmas 2026" bar
+         (tapping it returns to the postcard at the top), with the
+         tabs docked right below it. */
+      var HOME_PANELS = {
+        home: "panel-home", village: "village-scene",
+        road: "panel-road", mass: "panel-mass"
+      };
+      var currentTab = "home";
+      var homeTabs = Array.prototype.slice.call(document.querySelectorAll(".home-tab"));
+      var tabsWrap = document.getElementById("homeTabsWrap");
+      var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      function scrollToTabs() {
+        if (!tabsWrap) return;
+        var miniH = document.getElementById("miniBanner")
+          ? document.getElementById("miniBanner").offsetHeight : 52;
+        /* Measure from the panel, not the tab bar: once the bar is
+           stuck, its rect no longer says where it sits in the page,
+           and switching tabs from deep in a panel would land
+           mid-panel instead of at its top. */
+        var panel = document.getElementById(HOME_PANELS[currentTab]);
+        var y = panel
+          ? panel.getBoundingClientRect().top + window.scrollY - miniH - tabsWrap.offsetHeight
+          : tabsWrap.getBoundingClientRect().top + window.scrollY - miniH;
+        window.scrollTo({ top: Math.max(0, y), behavior: reducedMotion.matches ? "auto" : "instant" });
+      }
+
+      function showTab(name, opts) {
+        if (!HOME_PANELS[name]) name = "home";
+        currentTab = name;
+        homeTabs.forEach(function (tab) {
+          var active = tab.getAttribute("data-tab") === name;
+          tab.setAttribute("aria-selected", String(active));
+          tab.tabIndex = active ? 0 : -1;
+        });
+        Object.keys(HOME_PANELS).forEach(function (key) {
+          var panel = document.getElementById(HOME_PANELS[key]);
+          if (panel) panel.hidden = key !== name;
+        });
+        if (name === "road" && !(opts && opts.keepDrive) && !reducedMotion.matches) {
+          /* Start Dalek's drive from the top each time the tab opens,
+             so nobody arrives mid-loop. */
+          var replay = document.getElementById("tripReplayBtn");
+          if (replay) replay.click();
+        }
+        if (!opts || opts.scroll !== false) scrollToTabs();
+      }
+
+      homeTabs.forEach(function (tab, i) {
+        tab.addEventListener("click", function () {
+          showTab(tab.getAttribute("data-tab"));
+        });
+        tab.addEventListener("keydown", function (ev) {
+          var next = null;
+          if (ev.key === "ArrowRight") next = homeTabs[(i + 1) % homeTabs.length];
+          else if (ev.key === "ArrowLeft") next = homeTabs[(i - 1 + homeTabs.length) % homeTabs.length];
+          else if (ev.key === "Home") next = homeTabs[0];
+          else if (ev.key === "End") next = homeTabs[homeTabs.length - 1];
+          if (next) {
+            ev.preventDefault();
+            showTab(next.getAttribute("data-tab"));
+            next.focus({ preventScroll: true });
+          }
+        });
+      });
+
+      var miniBanner = document.getElementById("miniBanner");
+      if (miniBanner) {
+        miniBanner.addEventListener("click", function () {
+          showTab("home", { scroll: false });
+          window.scrollTo({ top: 0, behavior: reducedMotion.matches ? "auto" : "smooth" });
+        });
+      }
+
+      /* The banner collapses into the short bar as soon as scrolling
+         is under way, and expands back at the top. */
+      var scrollTicking = false;
+      function updateBanner() {
+        scrollTicking = false;
+        document.body.classList.toggle("is-scrolled", window.scrollY > 140);
+      }
+      window.addEventListener("scroll", function () {
+        if (!scrollTicking) { scrollTicking = true; requestAnimationFrame(updateBanner); }
+      }, { passive: true });
+      updateBanner();
+
       /* ---------- House interiors ----------
-         The village is the home view. Tapping a house card sets the hash — #playlists, #books, #movies,
+         Tapping a house in the village scene sets the hash — #playlists, #books, #movies,
          #series — and that house's interior opens as its own view.
-         "Back to the village" clears the hash and returns to the scene. */
+         "Back to the village" clears the hash and returns to the Village tab. */
       var villageView = document.getElementById("village-view");
       var houseView = document.getElementById("house-view");
       var currentHouse = null;
@@ -3081,21 +3374,38 @@
       function renderHouse(s) {
         stopVinyl();
         var groups = GROUPS.filter(function (g) { return !s.groups || s.groups.indexOf(g.key) !== -1; });
-        var html =
-          '<main class="wrap house-main">' +
-            '<button type="button" class="back-btn" data-back>← Back to the village</button>' +
-            '<figure class="room">' +
-              '<img src="' + s.img + '" alt="' + esc(s.imgAlt) + '" width="1920" height="1280" />' +
-              '<figcaption class="room-sign">' +
-                '<span class="room-house">' + esc(s.house) + '</span>' +
-                '<span class="room-title serif">' + esc(s.title) + '</span>' +
-              '</figcaption>' +
-            '</figure>' +
-            '<p class="room-inside">' + esc(s.inside) + '</p>' +
-            '<div class="pick-banner ' + s.banner + '">' +
-              '<div class="door-icon" aria-hidden="true">' + s.icon + '</div>' +
-              '<div><h1>' + esc(s.title) + '</h1><p>' + esc(s.blurb) + '</p></div>' +
-            '</div>';
+        var html;
+        if (s.id === "playlists") {
+          /* Music House goes straight to the music: a slim header
+             strip, then the player deck and crate — no tall room
+             photo or intro paragraphs to scroll past on a phone. */
+          html =
+            '<main class="wrap house-main house-main--music">' +
+              '<div class="music-top">' +
+                '<button type="button" class="back-btn" data-back>← Back to the village</button>' +
+                '<div class="music-heading">' +
+                  '<span class="room-house">' + esc(s.house) + '</span>' +
+                  '<h1>' + esc(s.title) + '</h1>' +
+                  '<p>Our two Christmas playlists, on vinyl — tap a record and it plays right here.</p>' +
+                '</div>' +
+              '</div>';
+        } else {
+          html =
+            '<main class="wrap house-main">' +
+              '<button type="button" class="back-btn" data-back>← Back to the village</button>' +
+              '<figure class="room">' +
+                '<img src="' + s.img + '" alt="' + esc(s.imgAlt) + '" width="1920" height="1280" />' +
+                '<figcaption class="room-sign">' +
+                  '<span class="room-house">' + esc(s.house) + '</span>' +
+                  '<span class="room-title serif">' + esc(s.title) + '</span>' +
+                '</figcaption>' +
+              '</figure>' +
+              '<p class="room-inside">' + esc(s.inside) + '</p>' +
+              '<div class="pick-banner ' + s.banner + '">' +
+                '<div class="door-icon" aria-hidden="true">' + s.icon + '</div>' +
+                '<div><h1>' + esc(s.title) + '</h1><p>' + esc(s.blurb) + '</p></div>' +
+              '</div>';
+        }
         if (s.id === "playlists") {
           html += renderVinylShelf();
         } else if (s.id === "books") {
@@ -3118,6 +3428,8 @@
         bindProgressBar();
         bindCrate();
         bindPosterShelf();
+        /* First record on the turntable, ready to tap play. */
+        if (s.id === "playlists") preloadFrontRecord();
       }
 
       function openHouse(id, focus) {
@@ -3142,8 +3454,10 @@
         houseView.innerHTML = "";
         villageView.hidden = false;
         document.title = "Christmas with the Carbajals";
-        var scene = document.getElementById("village-scene");
-        if (scene) scene.scrollIntoView();
+        /* Back lands on the Village tab, docked under the short
+           banner — not the postcard, not the top of the hero. */
+        showTab("village");
+        updateBanner();
       }
 
       function route() {
