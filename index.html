@@ -269,6 +269,24 @@
         overflow: hidden; box-shadow: var(--shadow); margin: 0;
       }
       .map-card svg { display:block; width:100%; height:auto; }
+      /* Live "what Dalek is doing" caption under the map — its text
+         swaps with each stop and each leg of the drive (see the road
+         trip script), so it always matches where Dalek is. */
+      .map-card figcaption.dalek-now {
+        display:flex; gap:.65rem; align-items:flex-start;
+        padding:.85rem 1rem; min-height:3.65rem;
+        background:var(--surface-2); border-top:1px solid var(--line);
+        color:var(--ink); font-size:.98rem; line-height:1.45;
+      }
+      .dalek-now-label {
+        flex:none; margin-top:.14rem;
+        font-size:.68rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase;
+        color:#fdf9ee; background:var(--berry); border-radius:999px; padding:.28rem .55rem;
+        white-space:nowrap;
+      }
+      @media (prefers-color-scheme: dark) { .dalek-now-label { background:var(--berry-deep); } }
+      #dalekNowText { animation:tripFade .45s ease both; }
+      @media (prefers-reduced-motion: reduce) { #dalekNowText { animation:none; } }
       .trip-layout{ display:grid; gap:1.1rem; grid-template-columns:1fr; align-items:start; }
       @media(min-width:860px){ .trip-layout{ grid-template-columns:1.15fr .85fr; } }
       .trip-panel{ display:grid; gap:.9rem; }
@@ -1499,7 +1517,7 @@
               </g>
               </g>
             </svg>
-            <figcaption style="padding:.7rem 1rem; font-size:.88rem; color:var(--ink-soft);">A simple map of our loop — Dalek drives it below, one stop at a time. Not to scale, just for fun.</figcaption>
+            <figcaption class="dalek-now"><span class="dalek-now-label">Right now</span><span id="dalekNowText">Dalek is hopping in in San Antonio — seat claimed, snacks inspected, ears ready for the wind.</span></figcaption>
           </figure>
 
           <div class="trip-panel">
@@ -3585,12 +3603,29 @@
         if(!cardEl || !car) return;
         var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         var stages = [
-          { label:"1", kicker:"Stop 1 of 5 · Home", title:"All aboard in San Antonio", miles:"Dalek hops in — let's go!", text:"We start at home in San Antonio. Dalek takes his seat, snacks are checked, and the Christmas loop begins.", x:397, y:364 },
-          { label:"2", kicker:"Stop 2 of 5 · Pit stop", title:"Buc-ee's · Hillsboro", miles:"About 200 miles in — and worth every one", text:"Two hundred miles up I-35, Dalek calls a pit stop: Beaver Nuggets for the road, famously spotless bathrooms, and a good stretch-and-sniff before the last hop to Irving.", x:458, y:250 },
-          { label:"3", kicker:"Stop 3 of 5 · First family stop", title:"San Antonio → Irving", miles:"About 287 miles · roughly 4 hours", text:"North to Irving, in the Dallas area, to celebrate Christmas with family there — our home base for Christmas Eve and Mass at St. Ann's in Coppell.", x:466, y:215 },
-          { label:"4", kicker:"Stop 4 of 5 · Across the Red River", title:"Irving → Hugo, Oklahoma", miles:"About 141 miles · roughly 2¼ hours", text:"A shorter hop north to Hugo, to celebrate with family there. Dalek supervises every mile.", x:530, y:162 },
-          { label:"5", kicker:"Stop 5 of 5 · Home again", title:"Hugo → San Antonio", miles:"About 407 miles · roughly 5¾ hours", text:"The long drive home — hearts full, trunk fuller. That completes the loop: about 835 miles, all to be with the people we love.", x:397, y:364 }
+          { label:"1", kicker:"Stop 1 of 5 · Home", title:"All aboard in San Antonio", miles:"Dalek hops in — let's go!", text:"We start at home in San Antonio. Dalek takes his seat, snacks are checked, and the Christmas loop begins.", dalek:"Dalek is hopping in in San Antonio — seat claimed, snacks inspected, ears ready for the wind.", x:397, y:364 },
+          { label:"2", kicker:"Stop 2 of 5 · Pit stop", title:"Buc-ee's · Hillsboro", miles:"About 200 miles in — and worth every one", text:"Two hundred miles up I-35, Dalek calls a pit stop: Beaver Nuggets for the road, famously spotless bathrooms, and a good stretch-and-sniff before the last hop to Irving.", dalek:"Dalek is on a Buc-ee's pit stop in Hillsboro — stretch, sniff, and supervising the Beaver Nuggets.", x:458, y:250 },
+          { label:"3", kicker:"Stop 3 of 5 · First family stop", title:"San Antonio → Irving", miles:"About 287 miles · roughly 4 hours", text:"North to Irving, in the Dallas area, to celebrate Christmas with family there — our home base for Christmas Eve and Mass at St. Ann's in Coppell.", dalek:"Dalek has arrived in Irving — tail wagging, ready for family, Christmas Eve, and all the attention.", x:466, y:215 },
+          { label:"4", kicker:"Stop 4 of 5 · Across the Red River", title:"Irving → Hugo, Oklahoma", miles:"About 141 miles · roughly 2¼ hours", text:"A shorter hop north to Hugo, to celebrate with family there. Dalek supervises every mile.", dalek:"Dalek is celebrating in Hugo — soaking up the family time (and hoping someone drops a crumb).", x:530, y:162 },
+          { label:"5", kicker:"Stop 5 of 5 · Home again", title:"Hugo → San Antonio", miles:"About 407 miles · roughly 5¾ hours", text:"The long drive home — hearts full, trunk fuller. That completes the loop: about 835 miles, all to be with the people we love.", dalek:"Dalek is home again in San Antonio — loop complete, co-pilot duties officially done. Time for a nap.", x:397, y:364 }
         ];
+        /* What Dalek is doing while driving each leg, keyed to the
+           stop he's headed for — shown under the map while the car
+           is moving, swapped for that stop's line when he arrives. */
+        var legDalek = [
+          null,
+          "Dalek is cruising up I-35, ears in the wind and nose on high alert for Buc-ee's.",
+          "Dalek is back on the road for the short hop to Irving, still thinking about those Beaver Nuggets.",
+          "Dalek is heading north to Hugo, Oklahoma, supervising every mile across the Red River.",
+          "Dalek is driving home to San Antonio — hearts full, trunk fuller, probably dreaming of Christmas dinner."
+        ];
+        var dalekNowEl = document.getElementById("dalekNowText");
+        function setDalekNow(text){
+          if(!dalekNowEl || !text || dalekNowEl.textContent === text) return;
+          dalekNowEl.textContent = text;
+          // re-trigger fade, same as the info card
+          dalekNowEl.style.animation="none"; void dalekNowEl.offsetWidth; dalekNowEl.style.animation="";
+        }
         var segs = [null, document.getElementById("seg1a"), document.getElementById("seg1b"), document.getElementById("seg2"), document.getElementById("seg3")];
         var idx = 0, paused = reduced, token = 0, running = false;
         var cam = document.getElementById("mapCam");
@@ -3661,7 +3696,7 @@
           car.setAttribute("transform","translate("+x+" "+y+") rotate("+(tilt||0)+")");
         }
         function show(i){
-          idx=i; var s=stages[i]; place(s.x,s.y); setFlip(i===4); zoomOut();
+          idx=i; var s=stages[i]; place(s.x,s.y); setFlip(i===4); zoomOut(); setDalekNow(s.dalek);
           cardEl.innerHTML = '<p class="kicker">'+s.kicker+'</p><h3>'+s.title+'</h3><p class="miles">'+s.miles+'</p><p>'+s.text+'</p>';
           // re-trigger fade
           cardEl.style.animation="none"; void cardEl.offsetWidth; cardEl.style.animation="";
@@ -3715,10 +3750,10 @@
           running = true;
           show(0); await sleep(3000);
           while(myToken===token){
-            await travel(segs[1],1700,myToken); if(myToken!==token) break; show(1); await sleep(3000); if(myToken!==token) break;
-            await travel(segs[2],650,myToken); if(myToken!==token) break; show(2); await sleep(3000); if(myToken!==token) break;
-            await travel(segs[3],1500,myToken); if(myToken!==token) break; show(3); await sleep(3000); if(myToken!==token) break;
-            await travel(segs[4],2000,myToken,true); if(myToken!==token) break; show(4); await sleep(3400); if(myToken!==token) break;
+            setDalekNow(legDalek[1]); await travel(segs[1],1700,myToken); if(myToken!==token) break; show(1); await sleep(3000); if(myToken!==token) break;
+            setDalekNow(legDalek[2]); await travel(segs[2],650,myToken); if(myToken!==token) break; show(2); await sleep(3000); if(myToken!==token) break;
+            setDalekNow(legDalek[3]); await travel(segs[3],1500,myToken); if(myToken!==token) break; show(3); await sleep(3000); if(myToken!==token) break;
+            setDalekNow(legDalek[4]); await travel(segs[4],2000,myToken,true); if(myToken!==token) break; show(4); await sleep(3400); if(myToken!==token) break;
             show(0); await sleep(3000);
           }
         }
