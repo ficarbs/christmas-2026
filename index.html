@@ -285,25 +285,14 @@
         white-space:nowrap;
       }
       @media (prefers-color-scheme: dark) { .dalek-now-label { background:var(--berry-deep); } }
-      #dalekNowText { animation:tripFade .45s ease both; }
-      @media (prefers-reduced-motion: reduce) { #dalekNowText { animation:none; } }
-      .trip-layout{ display:grid; gap:1.1rem; grid-template-columns:1fr; align-items:start; }
-      @media(min-width:860px){ .trip-layout{ grid-template-columns:1.15fr .85fr; } }
-      .trip-panel{ display:grid; gap:.9rem; }
-      .trip-card{
-        background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
-        box-shadow:var(--shadow); padding:1.35rem 1.3rem 1.4rem; min-height:220px;
-        display:flex; flex-direction:column; justify-content:center;
-      }
-      .trip-card .kicker{ font-size:.72rem; letter-spacing:.16em; text-transform:uppercase; font-weight:800; color:var(--berry); margin:0 0 .45rem; }
-      @media(prefers-color-scheme:dark){ .trip-card .kicker{ color:var(--gold);} }
-      .trip-card h3{ font-family:"Playfair Display",serif; font-size:1.55rem; line-height:1.1; margin:0 0 .5rem; }
-      .trip-card .miles{ font-weight:800; color:var(--pine); margin:0 0 .5rem; }
-      @media(prefers-color-scheme:dark){ .trip-card .miles{ color:#8fd0b2; } }
-      .trip-card p{ margin:0; color:var(--ink-soft); }
-      .trip-card{ animation:tripFade .45s ease both; }
+      .dalek-now-body { display:grid; gap:.22rem; min-width:0; }
+      #dalekNowText, #dalekNowMiles { animation:tripFade .45s ease both; }
+      #dalekNowMiles { font-weight:800; color:var(--pine); font-size:.92rem; }
+      @media (prefers-color-scheme: dark) { #dalekNowMiles { color:#8fd0b2; } }
+      @media (prefers-reduced-motion: reduce) { #dalekNowText, #dalekNowMiles { animation:none; } }
+      .trip-layout{ display:grid; gap:.9rem; grid-template-columns:1fr; align-items:start; max-width:54rem; margin:0 auto; }
+      .trip-panel{ display:grid; gap:.75rem; }
       @keyframes tripFade{ from{opacity:.35; transform:translateY(6px);} to{opacity:1; transform:none;} }
-      @media(prefers-reduced-motion:reduce){ .trip-card{ animation:none; } }
       .trip-dots{ display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; }
       .trip-dot{ width:44px; height:44px; border-radius:50%; border:2px solid var(--line); background:var(--surface); font-weight:800; cursor:pointer; display:grid; place-items:center; }
       .trip-dot[aria-current="true"]{ background:var(--berry); color:#fff; border-color:var(--berry); }
@@ -323,13 +312,6 @@
       .leg-miles { font-weight: 800; color: var(--berry); margin: 0 0 0.4rem; font-size: 0.98rem; }
       @media (prefers-color-scheme: dark) { .leg-miles { color: var(--gold); } }
       .leg p { margin: 0; color: var(--ink-soft); font-size: 0.97rem; }
-      .trip-total {
-        margin-top: 1.1rem; text-align: center; font-size: 1.05rem;
-        background: var(--surface-2); border: 1px dashed var(--line); border-radius: var(--radius);
-        padding: 1rem 1.2rem;
-      }
-      .trip-total strong { font-family: "Playfair Display", Georgia, serif; font-size: 1.25rem; display: block; margin-bottom: 0.2rem; }
-      .trip-total p { margin: 0; color: var(--ink-soft); }
       .dalek {
         margin-top: 1rem; display: flex; gap: 0.9rem; align-items: flex-start;
         background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
@@ -1517,21 +1499,14 @@
               </g>
               </g>
             </svg>
-            <figcaption class="dalek-now"><span class="dalek-now-label">Right now</span><span id="dalekNowText">Dalek is hopping in in San Antonio — seat claimed, snacks inspected, ears ready for the wind.</span></figcaption>
+            <figcaption class="dalek-now" aria-live="polite"><span class="dalek-now-label">Right now</span><span class="dalek-now-body"><span id="dalekNowText">Dalek is hopping in in San Antonio — seat claimed, snacks inspected, ears ready for the wind.</span><span id="dalekNowMiles">Next leg: San Antonio → Irving · about 287 miles · 0 of about 835 miles</span></span></figcaption>
           </figure>
 
           <div class="trip-panel">
-            <div class="trip-card" id="tripCard" aria-live="polite">
-              <!-- Filled by JS, one card at a time -->
-            </div>
-            <div class="trip-dots" role="tablist" aria-label="Road trip stops" id="tripDots"></div>
+            <div class="trip-dots" role="group" aria-label="Road trip stops" id="tripDots"></div>
             <div class="trip-controls">
               <button type="button" class="trip-btn" id="tripPlayBtn">Pause drive</button>
               <button type="button" class="trip-btn" id="tripReplayBtn">↺ Replay drive</button>
-            </div>
-            <div class="trip-total">
-              <strong>About 835 miles, all told</strong>
-              <p>Roughly 12 hours on the road — and every mile worth it. Dalek is official co-pilot, back-seat supervisor, and chief snack inspector for the whole loop.</p>
             </div>
           </div>
         </div>
@@ -3593,21 +3568,24 @@
       window.addEventListener("hashchange", route);
       route();
 
-      /* ---------- Road trip: Dalek drives, one card at a time (3s each) ---------- */
+      /* ---------- Road trip: Dalek drives, one stop at a time (3s each) ---------- */
       (function(){
-        var cardEl = document.getElementById("tripCard");
         var dotsEl = document.getElementById("tripDots");
         var car = document.getElementById("dalekCar");
         var playBtn = document.getElementById("tripPlayBtn");
         var replayBtn = document.getElementById("tripReplayBtn");
-        if(!cardEl || !car) return;
+        if(!car) return;
         var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        /* miles = the mileage line shown in the "Right now" caption
+           at each stop: miles done so far, and the next leg ahead.
+           Legs: San Antonio → Irving ~287 (Buc-ee's ~200 in),
+           Irving → Hugo ~141, Hugo → San Antonio ~407; loop ~835. */
         var stages = [
-          { label:"1", kicker:"Stop 1 of 5 · Home", title:"All aboard in San Antonio", miles:"Dalek hops in — let's go!", text:"We start at home in San Antonio. Dalek takes his seat, snacks are checked, and the Christmas loop begins.", dalek:"Dalek is hopping in in San Antonio — seat claimed, snacks inspected, ears ready for the wind.", x:397, y:364 },
-          { label:"2", kicker:"Stop 2 of 5 · Pit stop", title:"Buc-ee's · Hillsboro", miles:"About 200 miles in — and worth every one", text:"Two hundred miles up I-35, Dalek calls a pit stop: Beaver Nuggets for the road, famously spotless bathrooms, and a good stretch-and-sniff before the last hop to Irving.", dalek:"Dalek is on a Buc-ee's pit stop in Hillsboro — stretch, sniff, and supervising the Beaver Nuggets.", x:458, y:250 },
-          { label:"3", kicker:"Stop 3 of 5 · First family stop", title:"San Antonio → Irving", miles:"About 287 miles · roughly 4 hours", text:"North to Irving, in the Dallas area, to celebrate Christmas with family there — our home base for Christmas Eve and Mass at St. Ann's in Coppell.", dalek:"Dalek has arrived in Irving — tail wagging, ready for family, Christmas Eve, and all the attention.", x:466, y:215 },
-          { label:"4", kicker:"Stop 4 of 5 · Across the Red River", title:"Irving → Hugo, Oklahoma", miles:"About 141 miles · roughly 2¼ hours", text:"A shorter hop north to Hugo, to celebrate with family there. Dalek supervises every mile.", dalek:"Dalek is celebrating in Hugo — soaking up the family time (and hoping someone drops a crumb).", x:530, y:162 },
-          { label:"5", kicker:"Stop 5 of 5 · Home again", title:"Hugo → San Antonio", miles:"About 407 miles · roughly 5¾ hours", text:"The long drive home — hearts full, trunk fuller. That completes the loop: about 835 miles, all to be with the people we love.", dalek:"Dalek is home again in San Antonio — loop complete, co-pilot duties officially done. Time for a nap.", x:397, y:364 }
+          { label:"1", title:"All aboard in San Antonio", dalek:"Dalek is hopping in in San Antonio — seat claimed, snacks inspected, ears ready for the wind.", miles:"Next leg: San Antonio → Irving · about 287 miles · 0 of about 835 miles", x:397, y:364 },
+          { label:"2", title:"Buc-ee's · Hillsboro", dalek:"Dalek is on a Buc-ee's pit stop in Hillsboro — stretch, sniff, and supervising the Beaver Nuggets.", miles:"About 200 miles in · about 87 miles to Irving · 200 of about 835 miles", x:458, y:250 },
+          { label:"3", title:"Arriving in Irving", dalek:"Dalek has arrived in Irving — tail wagging, ready for family, Christmas Eve, and all the attention.", miles:"About 287 miles done · next: Irving → Hugo, about 141 miles", x:466, y:215 },
+          { label:"4", title:"Celebrating in Hugo, Oklahoma", dalek:"Dalek is celebrating in Hugo — soaking up the family time (and hoping someone drops a crumb).", miles:"About 428 miles done · next: Hugo → San Antonio, about 407 miles", x:530, y:162 },
+          { label:"5", title:"Home again in San Antonio", dalek:"Dalek is home again in San Antonio — loop complete, co-pilot duties officially done. Time for a nap.", miles:"About 835 miles · the whole loop, complete", x:397, y:364 }
         ];
         /* What Dalek is doing while driving each leg, keyed to the
            stop he's headed for — shown under the map while the car
@@ -3619,12 +3597,25 @@
           "Dalek is heading north to Hugo, Oklahoma, supervising every mile across the Red River.",
           "Dalek is driving home to San Antonio — hearts full, trunk fuller, probably dreaming of Christmas dinner."
         ];
+        var legMiles = [
+          null,
+          "San Antonio → Buc-ee's · about 200 miles",
+          "Buc-ee's → Irving · about 87 miles to go",
+          "Irving → Hugo · about 141 miles · roughly 2¼ hours",
+          "Hugo → San Antonio · about 407 miles · roughly 5¾ hours"
+        ];
         var dalekNowEl = document.getElementById("dalekNowText");
-        function setDalekNow(text){
-          if(!dalekNowEl || !text || dalekNowEl.textContent === text) return;
+        var dalekMilesEl = document.getElementById("dalekNowMiles");
+        function setDalekNow(text, miles){
+          if(!dalekNowEl || !text) return;
+          if(dalekNowEl.textContent === text && (!miles || !dalekMilesEl || dalekMilesEl.textContent === miles)) return;
           dalekNowEl.textContent = text;
-          // re-trigger fade, same as the info card
-          dalekNowEl.style.animation="none"; void dalekNowEl.offsetWidth; dalekNowEl.style.animation="";
+          if(miles && dalekMilesEl) dalekMilesEl.textContent = miles;
+          // re-trigger the fade on both caption lines
+          [dalekNowEl, dalekMilesEl].forEach(function(el){
+            if(!el) return;
+            el.style.animation="none"; void el.offsetWidth; el.style.animation="";
+          });
         }
         var segs = [null, document.getElementById("seg1a"), document.getElementById("seg1b"), document.getElementById("seg2"), document.getElementById("seg3")];
         var idx = 0, paused = reduced, token = 0, running = false;
@@ -3696,10 +3687,7 @@
           car.setAttribute("transform","translate("+x+" "+y+") rotate("+(tilt||0)+")");
         }
         function show(i){
-          idx=i; var s=stages[i]; place(s.x,s.y); setFlip(i===4); zoomOut(); setDalekNow(s.dalek);
-          cardEl.innerHTML = '<p class="kicker">'+s.kicker+'</p><h3>'+s.title+'</h3><p class="miles">'+s.miles+'</p><p>'+s.text+'</p>';
-          // re-trigger fade
-          cardEl.style.animation="none"; void cardEl.offsetWidth; cardEl.style.animation="";
+          idx=i; var s=stages[i]; place(s.x,s.y); setFlip(i===4); zoomOut(); setDalekNow(s.dalek, s.miles);
           if(dotsEl){ var dots=dotsEl.querySelectorAll(".trip-dot"); dots.forEach(function(d,j){ d.setAttribute("aria-current", j===i?"true":"false"); }); }
           if(playBtn) playBtn.textContent = paused ? "Play drive" : "Pause drive";
         }
@@ -3750,10 +3738,10 @@
           running = true;
           show(0); await sleep(3000);
           while(myToken===token){
-            setDalekNow(legDalek[1]); await travel(segs[1],1700,myToken); if(myToken!==token) break; show(1); await sleep(3000); if(myToken!==token) break;
-            setDalekNow(legDalek[2]); await travel(segs[2],650,myToken); if(myToken!==token) break; show(2); await sleep(3000); if(myToken!==token) break;
-            setDalekNow(legDalek[3]); await travel(segs[3],1500,myToken); if(myToken!==token) break; show(3); await sleep(3000); if(myToken!==token) break;
-            setDalekNow(legDalek[4]); await travel(segs[4],2000,myToken,true); if(myToken!==token) break; show(4); await sleep(3400); if(myToken!==token) break;
+            setDalekNow(legDalek[1], legMiles[1]); await travel(segs[1],1700,myToken); if(myToken!==token) break; show(1); await sleep(3000); if(myToken!==token) break;
+            setDalekNow(legDalek[2], legMiles[2]); await travel(segs[2],650,myToken); if(myToken!==token) break; show(2); await sleep(3000); if(myToken!==token) break;
+            setDalekNow(legDalek[3], legMiles[3]); await travel(segs[3],1500,myToken); if(myToken!==token) break; show(3); await sleep(3000); if(myToken!==token) break;
+            setDalekNow(legDalek[4], legMiles[4]); await travel(segs[4],2000,myToken,true); if(myToken!==token) break; show(4); await sleep(3400); if(myToken!==token) break;
             show(0); await sleep(3000);
           }
         }
