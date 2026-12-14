@@ -821,6 +821,297 @@
       }
       .np-btn:hover { background: rgba(253,249,238,.18); }
 
+      /* ---------- Library Cottage: Franco's bookshelf ----------
+         Upright spines on a wooden shelf, like the real thing.
+         Tap a spine and that book pulls forward and turns to show
+         its front cover while its neighbours stay spines; tap it
+         again to slide it back. Covers are drawn in CSS/SVG. */
+      .shelf-section { margin-top: 1rem; }
+      .shelf-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1rem; margin-bottom: 0.25rem; }
+      .shelf-head h2 { font-family: "Playfair Display", Georgia, serif; font-weight: 900; font-size: clamp(1.55rem, 5vw, 2.1rem); margin: 0; }
+      .shelf-sub { color: var(--ink-soft); margin: 0 0 1.1rem; max-width: 38rem; }
+      .bookcase {
+        position: relative; border-radius: 18px; overflow: hidden;
+        background: linear-gradient(180deg, #2e1c0e, #1d1107 70%, #160c04);
+        border: 1px solid rgba(60, 36, 19, 0.8);
+        box-shadow: var(--shadow), inset 0 22px 38px rgba(0,0,0,0.55);
+        padding: 2.1rem clamp(0.7rem, 3.5vw, 1.6rem) 0;
+      }
+      .bookcase-lights {
+        position: absolute; top: 0.55rem; left: 1rem; right: 1rem; height: 14px; pointer-events: none;
+        background-image: radial-gradient(circle, #f3d98b 2.6px, rgba(243,217,139,0.25) 5px, transparent 7px);
+        background-size: 42px 14px; background-repeat: repeat-x; background-position: center;
+      }
+      .book-row {
+        display: flex; align-items: flex-end; justify-content: center;
+        gap: clamp(3px, 1vw, 7px); min-height: 300px;
+      }
+      .book {
+        position: relative; flex: 0 1 var(--w, 48px); height: var(--h, 268px);
+        min-width: 34px; border: 0; padding: 0; margin: 0; cursor: pointer;
+        background: none; font: inherit; -webkit-tap-highlight-color: transparent;
+        transition: flex-basis 0.55s cubic-bezier(0.22, 0.9, 0.28, 1), height 0.55s cubic-bezier(0.22, 0.9, 0.28, 1);
+      }
+      .book:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+      .book-spine, .book-cover {
+        position: absolute; inset: 0; border-radius: 5px 7px 7px 5px; overflow: hidden;
+        transition: opacity 0.35s ease, transform 0.55s cubic-bezier(0.22, 0.9, 0.28, 1);
+      }
+      .book-spine {
+        background: linear-gradient(90deg, rgba(0,0,0,0.42), rgba(255,255,255,0.14) 18%, rgba(255,255,255,0) 38%, rgba(0,0,0,0.30) 88%, rgba(0,0,0,0.55)), var(--c, #7e1d22);
+        color: var(--ink-on, #fdf9ee);
+        box-shadow: inset 0 0 0 1px rgba(0,0,0,0.35), -3px 0 8px rgba(0,0,0,0.35);
+        display: flex; flex-direction: column; align-items: center;
+        padding: 0.85rem 0.15rem 0.7rem;
+      }
+      .book-spine::before, .book-spine::after {
+        content: ""; flex: none; width: 62%; height: 2px; background: currentColor; opacity: 0.55;
+      }
+      .book-spine-title {
+        writing-mode: vertical-rl; flex: 1; display: flex; align-items: center;
+        font-family: "Playfair Display", Georgia, serif; font-weight: 700;
+        font-size: clamp(0.72rem, 2.4vw, 0.9rem); line-height: 1.15; letter-spacing: 0.01em;
+        padding: 0.55rem 0; white-space: nowrap; overflow: hidden;
+      }
+      .book-spine-author {
+        writing-mode: vertical-rl; font-size: 0.55rem; font-weight: 800;
+        letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85;
+        white-space: nowrap; overflow: hidden; max-height: 6.4rem; margin-top: 0.5rem;
+      }
+      .book-cover {
+        opacity: 0; transform: translateY(14px) scale(0.96); pointer-events: none;
+        background: var(--c, #7e1d22); color: var(--ink-on, #fdf9ee);
+        box-shadow: 0 20px 36px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(0,0,0,0.3), inset 6px 0 12px rgba(0,0,0,0.28);
+        display: flex; flex-direction: column; align-items: center; text-align: center;
+        padding: 1rem 0.8rem 0.9rem;
+      }
+      .book-cover::after {
+        content: ""; position: absolute; inset: 7px; border: 1.5px solid currentColor;
+        opacity: 0.4; border-radius: 4px; pointer-events: none;
+      }
+      .book-cover .cover-motif { width: 58%; max-width: 92px; margin: 0.2rem 0 0.55rem; }
+      .book-cover .cover-title {
+        font-family: "Playfair Display", Georgia, serif; font-weight: 900;
+        font-size: clamp(1.02rem, 4.2vw, 1.32rem); line-height: 1.12;
+      }
+      .book-cover .cover-author {
+        margin-top: auto; font-size: 0.72rem; font-weight: 800;
+        letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.9;
+      }
+      .book.is-out { flex-basis: min(46vw, 196px); height: 292px; z-index: 3; }
+      .book.is-out .book-spine { opacity: 0; transform: translateY(10px); }
+      .book.is-out .book-cover { opacity: 1; transform: none; }
+      .book:not(.is-out):hover .book-spine { transform: translateY(-7px); }
+      .bookcase-shelf {
+        height: 26px; margin: 0 calc(-1 * clamp(0.7rem, 3.5vw, 1.6rem));
+        background: linear-gradient(180deg, #8a5a33, #6b4525 30%, #4a2e16 78%, #38220f);
+        border-top: 3px solid #a97a4a;
+        box-shadow: 0 -8px 18px rgba(0,0,0,0.4), inset 0 2px 0 rgba(253,249,238,0.25);
+        display: grid; place-items: center;
+      }
+      .bookcase-plaque {
+        font-family: "Playfair Display", Georgia, serif; font-weight: 900;
+        letter-spacing: 0.16em; text-transform: uppercase; font-size: 0.72rem;
+        color: #f3d98b; text-shadow: 0 1px 2px rgba(0,0,0,0.7);
+      }
+      .shelf-detail {
+        text-align: center; max-width: 36rem; margin: 1.15rem auto 0; min-height: 7.2rem;
+      }
+      .shelf-detail .detail-kicker {
+        font-size: 0.78rem; font-weight: 800; letter-spacing: 0.14em;
+        text-transform: uppercase; color: var(--berry); margin: 0 0 0.3rem;
+      }
+      @media (prefers-color-scheme: dark) { .shelf-detail .detail-kicker { color: var(--gold); } }
+      .shelf-detail h3 {
+        font-family: "Playfair Display", Georgia, serif; font-weight: 900;
+        font-size: clamp(1.45rem, 5vw, 2rem); line-height: 1.15; margin: 0 0 0.2rem;
+      }
+      .shelf-detail .detail-by { color: var(--ink-soft); font-weight: 700; margin: 0 0 0.55rem; }
+      .shelf-detail .detail-note { color: var(--ink-soft); margin: 0 auto; max-width: 30rem; }
+      .shelf-hint { text-align: center; color: var(--ink-soft); font-size: 0.92rem; font-weight: 700; margin: 0.9rem 0 0; }
+
+      /* ---------- Picture House: shared poster flipping shelf ---------- */
+      .poster-stage {
+        position: relative; border-radius: 18px; overflow: hidden;
+        background: radial-gradient(ellipse at 50% 0%, rgba(243,217,139,0.20), transparent 55%),
+          linear-gradient(180deg, #241640, #160d2c 60%, #0e0820);
+        border: 1px solid rgba(74, 53, 102, 0.9);
+        box-shadow: var(--shadow), inset 0 18px 34px rgba(0,0,0,0.55);
+        padding: 1.5rem 0.8rem 0;
+        touch-action: pan-y; user-select: none; -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .poster-stage:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+      .marquee-bulbs {
+        height: 16px; margin: 0 0.4rem 1.1rem; pointer-events: none;
+        background-image: radial-gradient(circle, #ffe9a8 3.4px, rgba(255,233,168,0.28) 6px, transparent 8px);
+        background-size: 34px 16px; background-repeat: repeat-x; background-position: center;
+      }
+      .poster-row { position: relative; display: flex; justify-content: center; align-items: flex-end; min-height: 400px; }
+      .poster-card {
+        position: relative; width: min(64vw, 272px); aspect-ratio: 2 / 3; flex: none;
+        border-radius: 8px; overflow: hidden; z-index: 3;
+        box-shadow: 0 24px 44px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(253,249,238,0.25);
+        transition: transform 0.5s cubic-bezier(0.22, 0.9, 0.28, 1), opacity 0.5s ease;
+      }
+      .poster-ghost {
+        position: absolute; bottom: 0; width: min(56vw, 236px); aspect-ratio: 2 / 3;
+        border-radius: 8px; border: 2px dashed rgba(243,217,139,0.45);
+        background: rgba(253,249,238,0.05); color: rgba(243,217,139,0.85);
+        display: grid; place-items: center; text-align: center; padding: 1rem;
+        font-family: "Playfair Display", Georgia, serif; font-style: italic; font-size: 1.02rem;
+        z-index: 1;
+      }
+      .poster-ghost-left { left: 2%; transform: rotate(-5deg) translateY(14px); }
+      .poster-ghost-right { right: 2%; transform: rotate(5deg) translateY(14px); }
+      @media (max-width: 560px) { .poster-ghost { display: none; } .poster-row { min-height: 380px; } }
+      .poster-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .poster-credits {
+        position: absolute; left: 0; right: 0; bottom: 0; padding: 2rem 1rem 0.85rem;
+        background: linear-gradient(to top, rgba(6,4,18,0.88), rgba(6,4,18,0));
+        color: #fdf9ee; text-align: center;
+      }
+      .poster-title {
+        font-family: "Playfair Display", Georgia, serif; font-weight: 900;
+        font-size: clamp(1.9rem, 8vw, 2.6rem); letter-spacing: 0.06em; line-height: 1.02; margin: 0;
+      }
+      .poster-subtitle { font-style: italic; font-family: "Playfair Display", Georgia, serif; color: #f3d98b; margin: 0.2rem 0 0; font-size: 1.02rem; }
+      .poster-tagline { font-size: 0.82rem; font-weight: 700; letter-spacing: 0.05em; color: #e4dcc4; margin: 0.45rem 0 0; }
+      .poster-shelf-plank {
+        height: 24px; margin: 1.2rem -0.8rem 0;
+        background: linear-gradient(180deg, #5a3a6e, #3c2450 35%, #281638);
+        border-top: 3px solid #7d5a96;
+        box-shadow: 0 -8px 18px rgba(0,0,0,0.45);
+        display: grid; place-items: center;
+      }
+      .poster-arrow {
+        position: absolute; top: 46%; z-index: 6; width: 50px; height: 50px; border-radius: 50%;
+        border: 1.5px solid rgba(243,217,139,0.75); cursor: pointer;
+        background: rgba(22,13,44,0.85); color: #fdf9ee; font-size: 1.35rem; line-height: 1;
+        display: grid; place-items: center; padding: 0;
+        box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+        transition: transform 0.16s ease, background 0.16s ease, opacity 0.16s ease;
+      }
+      .poster-arrow:hover:not([disabled]) { background: rgba(164,38,44,0.92); transform: scale(1.07); }
+      .poster-arrow[disabled] { opacity: 0.35; cursor: default; }
+      .poster-arrow-prev { left: 0.55rem; }
+      .poster-arrow-next { right: 0.55rem; }
+
+      /* ---------- Fireside Lodge: shared VHS shelf ---------- */
+      .vhs-case {
+        position: relative; border-radius: 18px; overflow: hidden;
+        background: linear-gradient(180deg, #17352a, #0f271e 65%, #0a1c15);
+        border: 1px solid rgba(29, 92, 68, 0.9);
+        box-shadow: var(--shadow), inset 0 22px 38px rgba(0,0,0,0.5);
+        padding: 1.15rem clamp(0.7rem, 3.5vw, 1.6rem) 0;
+      }
+      .vcr-display {
+        display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+        background: #060d0a; border: 1px solid rgba(140,255,190,0.25); border-radius: 8px;
+        color: #8dffbe; font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        font-size: 0.86rem; letter-spacing: 0.12em; padding: 0.45rem 0.9rem; margin-bottom: 1.15rem;
+        text-shadow: 0 0 8px rgba(90,255,160,0.7);
+      }
+      .vcr-display .vcr-clock { animation: vcrBlink 1.6s steps(1) infinite; }
+      @keyframes vcrBlink { 0%, 72% { opacity: 1; } 73%, 100% { opacity: 0.25; } }
+      .tape-row {
+        display: flex; align-items: flex-end; justify-content: center;
+        gap: clamp(4px, 1.2vw, 9px); min-height: 318px;
+      }
+      .tape {
+        position: relative; flex: 0 1 var(--w, 56px); height: var(--h, 288px);
+        min-width: 42px; border: 0; padding: 0; margin: 0; cursor: pointer;
+        background: none; font: inherit; -webkit-tap-highlight-color: transparent;
+        transition: flex-basis 0.55s cubic-bezier(0.22, 0.9, 0.28, 1), height 0.55s cubic-bezier(0.22, 0.9, 0.28, 1);
+      }
+      .tape:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+      .tape-spine, .tape-cover {
+        position: absolute; inset: 0; border-radius: 5px; overflow: hidden;
+        transition: opacity 0.35s ease, transform 0.55s cubic-bezier(0.22, 0.9, 0.28, 1);
+      }
+      .tape-spine {
+        background: linear-gradient(90deg, #050505, #2b2b2b 22%, #161616 55%, #000);
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,0.14), -3px 0 8px rgba(0,0,0,0.45);
+        display: flex; flex-direction: column; align-items: center;
+        padding: 0.7rem 0.3rem 0.65rem;
+      }
+      .tape-label {
+        flex: 1; width: 100%; background: #f4efdd; color: #22302a; border-radius: 3px;
+        display: flex; flex-direction: column; align-items: center;
+        padding: 0.6rem 0.1rem 0.5rem; overflow: hidden;
+        box-shadow: inset 0 0 0 1px rgba(34,48,42,0.2);
+      }
+      .tape-label::before {
+        content: ""; flex: none; width: 78%; height: 7px; border-radius: 2px;
+        background: var(--c, #a4262c); margin-bottom: 0.55rem;
+      }
+      .tape-spine-title {
+        writing-mode: vertical-rl; flex: 1; display: flex; align-items: center;
+        font-weight: 800; font-size: clamp(0.74rem, 2.5vw, 0.92rem); line-height: 1.15;
+        white-space: nowrap; overflow: hidden;
+      }
+      .tape-spine-years {
+        writing-mode: vertical-rl; font-size: 0.58rem; font-weight: 800;
+        letter-spacing: 0.08em; color: #6b5d3f; white-space: nowrap; margin-top: 0.5rem;
+      }
+      .tape-spine .tape-vhs-mark {
+        flex: none; margin-top: 0.55rem; color: #fdf9ee; font-size: 0.6rem;
+        font-weight: 800; letter-spacing: 0.22em; opacity: 0.85;
+      }
+      .tape-cover {
+        opacity: 0; transform: translateY(14px) scale(0.96); pointer-events: none;
+        background: var(--c, #22302a); color: var(--ink-on, #fdf9ee);
+        box-shadow: 0 20px 36px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(0,0,0,0.35);
+        display: flex; flex-direction: column; align-items: center; text-align: center;
+        padding: 0.95rem 0.8rem 0.85rem;
+      }
+      .tape-cover::before {
+        content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.16;
+        background: repeating-linear-gradient(180deg, transparent 0 3px, rgba(0,0,0,0.85) 3px 4px);
+      }
+      .tape-cover::after {
+        content: ""; position: absolute; left: 0; right: 0; top: 38%; height: 16px; pointer-events: none;
+        background: linear-gradient(180deg, transparent, rgba(255,255,255,0.20), transparent);
+      }
+      .tape-cover .cover-motif { width: 62%; max-width: 104px; margin: 0.1rem 0 0.5rem; position: relative; z-index: 1; }
+      .tape-cover .cover-title {
+        font-family: "Playfair Display", Georgia, serif; font-weight: 900;
+        font-size: clamp(1.05rem, 4.4vw, 1.4rem); line-height: 1.12; position: relative; z-index: 1;
+      }
+      .tape-cover .cover-years {
+        margin-top: auto; font-size: 0.72rem; font-weight: 800;
+        letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.92; position: relative; z-index: 1;
+      }
+      .tape-play-mark {
+        position: absolute; top: 0.6rem; left: 0.7rem; z-index: 2;
+        font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.72rem;
+        letter-spacing: 0.14em; color: #fff; text-shadow: 1px 1px 0 rgba(0,0,0,0.65);
+      }
+      .tape.is-out { flex-basis: min(48vw, 204px); height: 308px; z-index: 3; }
+      .tape.is-out .tape-spine { opacity: 0; transform: translateY(10px); }
+      .tape.is-out .tape-cover { opacity: 1; transform: none; }
+      .tape:not(.is-out):hover .tape-spine { transform: translateY(-7px); }
+      .vhs-shelf-plank {
+        height: 26px; margin: 0 calc(-1 * clamp(0.7rem, 3.5vw, 1.6rem));
+        background: linear-gradient(180deg, #7d552f, #5d3d1f 32%, #3c2612 80%, #2a1a0b);
+        border-top: 3px solid #a97a4a;
+        box-shadow: 0 -8px 18px rgba(0,0,0,0.4), inset 0 2px 0 rgba(253,249,238,0.22);
+        display: grid; place-items: center;
+      }
+      .rewind-sticker {
+        background: #f3d98b; color: #7e1d22; font-weight: 900; font-size: 0.66rem;
+        letter-spacing: 0.14em; text-transform: uppercase; border-radius: 3px;
+        padding: 0.14rem 0.55rem; transform: rotate(-1.2deg);
+        box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .book, .book-spine, .book-cover, .tape, .tape-spine, .tape-cover,
+        .poster-card, .poster-arrow { transition: none; }
+        .book:not(.is-out):hover .book-spine, .tape:not(.is-out):hover .tape-spine { transform: none; }
+        .poster-arrow:hover:not([disabled]) { transform: none; }
+        .vcr-display .vcr-clock { animation: none; }
+      }
+
       /* ---------- Footer ---------- */
       footer {
         margin-top: 3.6rem; background: var(--pine-deep); color: #efe9d6;
@@ -862,8 +1153,8 @@
           <a class="house-hotspot hotspot-music" href="#playlists" aria-label="Step inside the Music House — Christmas Playlists">
             <span class="house-sign sign-left"><span class="house-num" aria-hidden="true">1</span><span class="sign-text"><span class="sign-house">The Music House</span><span class="sign-what">Christmas Playlists · tap to step inside →</span></span></span>
           </a>
-          <a class="house-hotspot hotspot-library" href="#books" aria-label="Step inside the Library Cottage — Our Bookshelf">
-            <span class="house-sign sign-right"><span class="house-num" aria-hidden="true">2</span><span class="sign-text"><span class="sign-house">The Library Cottage</span><span class="sign-what">Our Bookshelf · tap to step inside →</span></span></span>
+          <a class="house-hotspot hotspot-library" href="#books" aria-label="Step inside the Library Cottage — Franco’s Bookshelf">
+            <span class="house-sign sign-right"><span class="house-num" aria-hidden="true">2</span><span class="sign-text"><span class="sign-house">The Library Cottage</span><span class="sign-what">Franco’s Bookshelf · tap to step inside →</span></span></span>
           </a>
           <a class="house-hotspot hotspot-picture" href="#movies" aria-label="Step inside the Picture House — Movie Night">
             <span class="house-sign sign-left"><span class="house-num" aria-hidden="true">3</span><span class="sign-text"><span class="sign-house">The Picture House</span><span class="sign-what">Movie Night · tap to step inside →</span></span></span>
@@ -1050,8 +1341,8 @@
         {
           id: "books",
           house: "The Library Cottage",
-          title: "Our Bookshelf",
-          blurb: "For the quiet hours — early mornings, late nights, and that still stretch between Christmas and the New Year.",
+          title: "Franco's Bookshelf",
+          blurb: "For the quiet hours — early mornings, late nights, and that still stretch between Christmas and the New Year. Tap a spine and the book comes forward, just like a real shelf.",
           banner: "banner-books",
           img: window.__VIMG[5],
           imgAlt: "Inside the Library Cottage: floor-to-ceiling shelves of old books, a reading armchair draped with a knitted blanket, a steaming cup of tea on the side table, and snow falling outside the round frosted window",
@@ -1063,7 +1354,7 @@
           id: "movies",
           house: "The Picture House",
           title: "Movie Night",
-          blurb: "Blankets out, lights low, hot drinks in hand. These are the films that mean Christmas is really here.",
+          blurb: "Blankets out, lights low, hot drinks in hand. Flip through our shared poster shelf — the films we want to watch together this Christmas.",
           banner: "banner-movies",
           img: window.__VIMG[6],
           imgAlt: "Inside the Picture House: two rows of red velvet cinema seats facing a big glowing screen framed with marquee bulbs and showing a snowy little village, a bucket of popcorn on one seat, and a small Christmas tree in the corner",
@@ -1075,7 +1366,7 @@
           id: "series",
           house: "The Fireside Lodge",
           title: "TV Favorites",
-          blurb: "The shows we settle in with by the fire — comforting, funny, and impossible to watch just one of.",
+          blurb: "Our shared VHS shelf — the shows we settle in with by the fire. Pull a tape forward, press play in your head, and be kind: rewind.",
           banner: "banner-series",
           img: window.__VIMG[7],
           imgAlt: "Inside the Fireside Lodge: a stone fireplace with a crackling fire and stockings hanging from the mantel, plaid armchairs and mugs of hot cocoa around a wooden table, a television on the green wall, and snow falling outside the window",
@@ -2089,6 +2380,289 @@
         resetProgress();
       }
 
+      /* ============================================================
+         THE SHELVES — books, movie posters, and VHS tapes.
+         To add a title later, copy one entry in the list below and
+         change its words and colors; the shelf does the rest.
+         Covers and posters are drawn here in SVG — no image files,
+         nothing hotlinked, so the page stays self-contained.
+         ============================================================ */
+
+      /* Franco's shelf only, for now — a few favorites to start.
+         { title, author, note, color, ink, width, height, motif } */
+      var BOOKS = [
+        { title: "Dungeon Crawler Carl", author: "Matt Dinniman", motif: "dungeon",
+          note: "A man, his cat, and the world's deadliest dungeon — Franco read every book in the series and would happily start over.",
+          color: "#14532d", ink: "#fdf9ee", width: 52, height: 276 },
+        { title: "Man's Search for Meaning", author: "Viktor E. Frankl", motif: "sun",
+          note: "Frankl on finding meaning even in suffering — a short book that stays with you long after the last page.",
+          color: "#e9d9ae", ink: "#4a3418", width: 44, height: 258 },
+        { title: "Seeds of Greatness", author: "Denis Waitley", motif: "sprout",
+          note: "The one on Franco's nightstand right now — Waitley on growing, seed by seed, into your best life.",
+          color: "#1d5c44", ink: "#fdf9ee", width: 48, height: 266 },
+        { title: "Shadow Cell", author: "Andy Bustamante", motif: "eye",
+          note: "A former CIA officer's spy thriller — the kind of book that makes you check over your shoulder.",
+          color: "#1c2b4a", ink: "#dbe7ff", width: 50, height: 272 },
+        { title: "Confessions", author: "St. Augustine", motif: "flame",
+          note: "Augustine's own story of a restless heart — and Franco's confirmation saint, so this one is personal.",
+          color: "#6d1f2c", ink: "#f3d98b", width: 46, height: 262 }
+      ];
+
+      /* Shared movie posters — Franco and Vikki together.
+         { title, subtitle, tagline, year, meta, note, art } */
+      var MOVIES = [
+        { title: "Zero A.D.", subtitle: "The Birth of Christ", art: "zeroad",
+          tagline: "A star rises over Bethlehem",
+          year: "2026",
+          meta: "Angel Studios · In theaters December 11, 2026",
+          note: "Angel Studios' Nativity epic: as Herod's terror erupts, Mary and Joseph must protect the child promised to save the world. It just opened — top of our list this Christmas." }
+      ];
+
+      /* Shared VHS shelf — Franco and Vikki together.
+         { title, years, note, color, ink, width, height, motif } */
+      var SERIES = [
+        { title: "The Chosen", years: "2019 – present", motif: "chosen",
+          note: "The life of Jesus through the eyes of the people who met Him. If you start one show this Christmas, start here.",
+          color: "#8a5a33", ink: "#fdf6e3", width: 58, height: 292 },
+        { title: "House of the Dragon", years: "2022 – present", motif: "dragon",
+          note: "Dragons, thrones, and a family tearing itself apart — HBO's Targaryen saga, best watched with someone to gasp with.",
+          color: "#17130f", ink: "#e8dcc0", width: 60, height: 298 },
+        { title: "Rick and Morty", years: "2013 – present", motif: "portal",
+          note: "A genius grandpa, his grandson, and every universe imaginable — our wildcard pick for after the cocoa.",
+          color: "#0e4a4f", ink: "#d8fff4", width: 58, height: 288 }
+      ];
+
+      var shelfState = { book: 0, tape: 0, poster: 0 };
+
+      var MOTIFS = {
+        dungeon: '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M22 92V48a28 28 0 0 1 56 0v44"/><path d="M34 92V52a16 16 0 0 1 32 0v40"/><path d="M14 92h72M22 74h12M66 74h12M22 58h12M66 58h12"/><circle cx="50" cy="30" r="4" fill="currentColor" stroke="none"/></svg>',
+        sun: '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><circle cx="50" cy="42" r="15"/><path d="M50 12v8M24 24l6 6M76 24l-6 6M14 46h9M77 46h9"/><path d="M10 72c14-8 26-8 40 0s26 8 40 0M10 86c14-8 26-8 40 0s26 8 40 0"/></svg>',
+        sprout: '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M50 92V52"/><path d="M50 58C50 40 38 30 20 30c0 18 12 28 30 28Z"/><path d="M50 50c0-16 10-26 28-26 0 17-11 26-28 26Z"/><path d="M26 92h48"/></svg>',
+        eye: '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M6 50c13-20 28-30 44-30s31 10 44 30c-13 20-28 30-44 30S19 70 6 50Z"/><circle cx="50" cy="50" r="15"/><circle cx="50" cy="50" r="5" fill="currentColor" stroke="none"/></svg>',
+        flame: '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M50 8c6 16 22 24 22 44a22 22 0 0 1-44 0c0-12 7-18 12-27 2 6 5 9 9 11-2-10-1-19 1-28Z"/><path d="M50 92a10 10 0 0 1-10-10c0-7 6-10 10-17 4 7 10 10 10 17a10 10 0 0 1-10 10Z"/></svg>',
+        chosen: '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><circle cx="50" cy="34" r="12"/><path d="M50 8v7M26 16l5 5M74 16l-5 5"/><path d="M6 74c16-14 30-18 44-10 14-8 28-4 44 10"/><path d="M6 88c16-12 30-15 44-8 14-7 28-4 44 8"/></svg>',
+        dragon: '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M18 84c16-4 24-14 26-30l-14 6 8-16-16 4 12-14c10 4 16 12 18 22 8-8 18-12 30-10-6 4-9 9-10 15 6-2 10 0 14 4-12 12-28 18-44 16-8 6-16 8-24 3Z"/><circle cx="40" cy="42" r="2.6" fill="currentColor" stroke="none"/><path d="M64 74c6 2 10 6 12 12M56 76c4 4 6 8 6 14"/></svg>',
+        portal: '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><circle cx="50" cy="50" r="38" stroke-dasharray="10 7"/><circle cx="50" cy="50" r="27"/><circle cx="50" cy="50" r="16" stroke-dasharray="7 6"/><circle cx="50" cy="50" r="5" fill="currentColor" stroke="none"/><path d="M82 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="currentColor" stroke="none"/></svg>'
+      };
+
+      function shelfDetailHTML(kicker, title, by, note) {
+        return '<p class="detail-kicker">' + esc(kicker) + "</p>" +
+          "<h3>" + esc(title) + "</h3>" +
+          '<p class="detail-by">' + esc(by) + "</p>" +
+          '<p class="detail-note">' + esc(note) + "</p>";
+      }
+
+      /* ----- Library Cottage ----- */
+      function renderBookshelf() {
+        var books = BOOKS.map(function (b, i) {
+          var out = i === shelfState.book;
+          return '<button type="button" class="book' + (out ? " is-out" : "") + '" data-book="' + i + '" ' +
+            'aria-pressed="' + out + '" aria-label="' + esc(b.title) + " by " + esc(b.author) + (out ? " — tap to slide it back" : " — tap to pull it forward") + '" ' +
+            'style="--c:' + b.color + ";--ink-on:" + b.ink + ";--w:" + b.width + "px;--h:" + b.height + 'px">' +
+            '<span class="book-spine" aria-hidden="true">' +
+              '<span class="book-spine-title">' + esc(b.title) + "</span>" +
+              '<span class="book-spine-author">' + esc(b.author) + "</span>" +
+            "</span>" +
+            '<span class="book-cover" aria-hidden="true">' +
+              '<span class="cover-motif">' + (MOTIFS[b.motif] || "") + "</span>" +
+              '<span class="cover-title">' + esc(b.title) + "</span>" +
+              '<span class="cover-author">' + esc(b.author) + "</span>" +
+            "</span>" +
+          "</button>";
+        }).join("");
+        var first = BOOKS[shelfState.book];
+        return '<section class="shelf-section" aria-label="Franco\'s bookshelf">' +
+          '<div class="shelf-head"><h2>Franco&rsquo;s shelf</h2></div>' +
+          '<p class="shelf-sub">A few favorites to start — the full list is on its way. Tap a spine and the book comes forward; tap it again to slide it back home.</p>' +
+          '<div class="bookcase"><div class="bookcase-lights" aria-hidden="true"></div>' +
+            '<div class="book-row" id="bookRow">' + books + "</div>" +
+            '<div class="bookcase-shelf"><span class="bookcase-plaque">Franco&rsquo;s Bookshelf</span></div>' +
+          "</div>" +
+          '<div class="shelf-detail" id="bookDetail" aria-live="polite">' +
+            shelfDetailHTML("Now pulled forward", first.title, "by " + first.author, first.note) +
+          "</div>" +
+        "</section>";
+      }
+
+      function pickBook(i) {
+        var row = document.getElementById("bookRow");
+        var detail = document.getElementById("bookDetail");
+        if (!row || !detail) return;
+        shelfState.book = shelfState.book === i ? -1 : i;
+        row.querySelectorAll(".book").forEach(function (el, j) {
+          var out = j === shelfState.book;
+          el.classList.toggle("is-out", out);
+          el.setAttribute("aria-pressed", String(out));
+          el.setAttribute("aria-label", BOOKS[j].title + " by " + BOOKS[j].author + (out ? " — tap to slide it back" : " — tap to pull it forward"));
+        });
+        if (shelfState.book === -1) {
+          detail.innerHTML = shelfDetailHTML("The shelf is yours", "Pick a spine", "Franco's favorites", "Tap any book on the shelf and it will come forward to meet you.");
+        } else {
+          var b = BOOKS[shelfState.book];
+          detail.innerHTML = shelfDetailHTML("Now pulled forward", b.title, "by " + b.author, b.note);
+        }
+      }
+
+      /* ----- Picture House ----- */
+      function posterArt(m) {
+        if (m.art !== "zeroad") return "";
+        /* Drawn one-sheet: the star over Bethlehem, desert hills,
+           and the little town below — no poster scan, no hotlink. */
+        var stars = "";
+        var seed = [[28,40],[64,86],[96,30],[150,64],[196,36],[232,92],[44,140],[214,150],[120,110],[84,168],[176,124],[248,180],[18,210],[240,44]];
+        seed.forEach(function (p) { stars += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.7" fill="#fdf9ee" opacity="0.8"/>'; });
+        return '<svg class="poster-art" viewBox="0 0 272 408" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+          '<defs><linearGradient id="zeroSky" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0" stop-color="#0b1030"/><stop offset="0.55" stop-color="#2c2a5e"/><stop offset="0.82" stop-color="#8a5a3c"/><stop offset="1" stop-color="#c98a4b"/>' +
+          "</linearGradient></defs>" +
+          '<rect width="272" height="408" fill="url(#zeroSky)"/>' + stars +
+          '<g stroke="#ffe9a8" stroke-width="2.4" stroke-linecap="round" opacity="0.9">' +
+            '<path d="M136 34v64M104 66h64M114 44l44 44M158 44l-44 44"/>' +
+          "</g>" +
+          '<circle cx="136" cy="66" r="11" fill="#fff6d8"/>' +
+          '<path d="M136 78 L118 250 L154 250 Z" fill="#ffe9a8" opacity="0.16"/>' +
+          '<path d="M0 268c44-22 84-26 128-14 46 12 92 8 144-16v170H0Z" fill="#3a2a1c"/>' +
+          '<path d="M0 308c52-18 104-20 156-8 42 10 80 8 116-6v114H0Z" fill="#241708"/>' +
+          '<g fill="#120b04">' +
+            '<rect x="86" y="252" width="26" height="20"/><rect x="116" y="244" width="20" height="28"/>' +
+            '<rect x="140" y="254" width="30" height="18"/><rect x="96" y="240" width="12" height="14"/>' +
+            '<path d="M112 272l24-14 24 14v6h-48Z"/>' +
+          "</g>" +
+          '<g fill="#ffd98a"><rect x="94" y="260" width="4" height="5"/><rect x="124" y="254" width="4" height="5"/><rect x="150" y="261" width="4" height="5"/><rect x="132" y="266" width="4" height="5"/></g>' +
+          '<path d="M40 408c30-44 58-84 84-128M232 408c-26-40-50-76-72-116" stroke="#0e0803" stroke-width="7" fill="none" stroke-linecap="round" opacity="0.55"/>' +
+        "</svg>";
+      }
+
+      function posterCardHTML(m) {
+        return posterArt(m) +
+          '<div class="poster-credits">' +
+            '<p class="poster-title">' + esc(m.title) + "</p>" +
+            (m.subtitle ? '<p class="poster-subtitle">' + esc(m.subtitle) + "</p>" : "") +
+            (m.tagline ? '<p class="poster-tagline">' + esc(m.tagline) + "</p>" : "") +
+          "</div>";
+      }
+
+      function renderPosterShelf() {
+        var m = MOVIES[shelfState.poster];
+        var many = MOVIES.length > 1;
+        return '<section class="shelf-section" aria-label="Shared movie poster shelf">' +
+          '<div class="shelf-head"><h2>Our poster shelf</h2></div>' +
+          '<p class="shelf-sub">One shared shelf, from both of us — flip through the posters like the record crate next door. More posters are on their way; this first one earned its spot.</p>' +
+          '<div class="poster-stage" id="posterStage" tabindex="0" role="group" aria-label="Movie posters. ' +
+            (many ? "Swipe or use the arrow keys to flip." : "One poster so far, more coming.") + '">' +
+            '<div class="marquee-bulbs" aria-hidden="true"></div>' +
+            '<div class="poster-row">' +
+              '<div class="poster-ghost poster-ghost-left" aria-hidden="true">More posters<br/>coming soon</div>' +
+              '<div class="poster-card" id="posterCard">' + posterCardHTML(m) + "</div>" +
+              '<div class="poster-ghost poster-ghost-right" aria-hidden="true">Save us<br/>a seat</div>' +
+            "</div>" +
+            '<div class="poster-shelf-plank"><span class="bookcase-plaque">Franco &amp; Vikki&rsquo;s Poster Shelf</span></div>' +
+            '<button type="button" class="poster-arrow poster-arrow-prev" data-poster-prev aria-label="Flip to the previous poster"' + (many ? "" : " disabled") + ">‹</button>" +
+            '<button type="button" class="poster-arrow poster-arrow-next" data-poster-next aria-label="Flip to the next poster"' + (many ? "" : " disabled") + ">›</button>" +
+          "</div>" +
+          '<div class="shelf-detail" id="posterDetail" aria-live="polite">' +
+            shelfDetailHTML("Poster " + (shelfState.poster + 1) + " of " + MOVIES.length + (many ? "" : " · more coming"), m.title + " (" + m.year + ")", m.meta, m.note) +
+          "</div>" +
+          '<p class="shelf-hint">' + (many ? "Swipe, tap the arrows, or use your ← → keys to flip." : "The next poster joins the shelf soon — check back before movie night.") + "</p>" +
+        "</section>";
+      }
+
+      function flipPoster(dir) {
+        if (MOVIES.length < 2) return;
+        shelfState.poster = (shelfState.poster + dir + MOVIES.length) % MOVIES.length;
+        var card = document.getElementById("posterCard");
+        var detail = document.getElementById("posterDetail");
+        var m = MOVIES[shelfState.poster];
+        if (card) {
+          card.innerHTML = posterCardHTML(m);
+          if (!crateReducedMotion() && card.animate) {
+            card.animate(
+              [{ transform: "translateX(" + (dir > 0 ? 46 : -46) + "px) rotate(" + (dir > 0 ? 4 : -4) + "deg)", opacity: 0.25 },
+               { transform: "none", opacity: 1 }],
+              { duration: 420, easing: "cubic-bezier(0.22, 0.9, 0.28, 1)" }
+            );
+          }
+        }
+        if (detail) {
+          detail.innerHTML = shelfDetailHTML("Poster " + (shelfState.poster + 1) + " of " + MOVIES.length, m.title + " (" + m.year + ")", m.meta, m.note);
+        }
+      }
+
+      function bindPosterShelf() {
+        var stage = document.getElementById("posterStage");
+        if (!stage || stage.dataset.bound) return;
+        stage.dataset.bound = "1";
+        stage.addEventListener("keydown", function (ev) {
+          if (ev.key === "ArrowRight") { ev.preventDefault(); flipPoster(1); }
+          if (ev.key === "ArrowLeft") { ev.preventDefault(); flipPoster(-1); }
+        });
+        var startX = null;
+        stage.addEventListener("pointerdown", function (ev) { startX = ev.clientX; });
+        stage.addEventListener("pointerup", function (ev) {
+          if (startX === null) return;
+          var dx = ev.clientX - startX;
+          startX = null;
+          if (Math.abs(dx) > 44) flipPoster(dx < 0 ? 1 : -1);
+        });
+        stage.addEventListener("pointercancel", function () { startX = null; });
+      }
+
+      /* ----- Fireside Lodge ----- */
+      function renderVhsShelf() {
+        var tapes = SERIES.map(function (t, i) {
+          var out = i === shelfState.tape;
+          return '<button type="button" class="tape' + (out ? " is-out" : "") + '" data-tape="' + i + '" ' +
+            'aria-pressed="' + out + '" aria-label="' + esc(t.title) + ", " + esc(t.years) + (out ? " — tap to slide it back" : " — tap to pull the tape forward") + '" ' +
+            'style="--c:' + t.color + ";--ink-on:" + t.ink + ";--w:" + t.width + "px;--h:" + t.height + 'px">' +
+            '<span class="tape-spine" aria-hidden="true">' +
+              '<span class="tape-label">' +
+                '<span class="tape-spine-title">' + esc(t.title) + "</span>" +
+                '<span class="tape-spine-years">' + esc(t.years) + "</span>" +
+              "</span>" +
+              '<span class="tape-vhs-mark">VHS</span>' +
+            "</span>" +
+            '<span class="tape-cover" aria-hidden="true">' +
+              '<span class="tape-play-mark">▶ PLAY</span>' +
+              '<span class="cover-motif">' + (MOTIFS[t.motif] || "") + "</span>" +
+              '<span class="cover-title">' + esc(t.title) + "</span>" +
+              '<span class="cover-years">' + esc(t.years) + "</span>" +
+            "</span>" +
+          "</button>";
+        }).join("");
+        var first = SERIES[shelfState.tape];
+        return '<section class="shelf-section" aria-label="Shared VHS shelf">' +
+          '<div class="shelf-head"><h2>Our VHS shelf</h2></div>' +
+          '<p class="shelf-sub">One shared shelf, from both of us — rental-store style. Tap a tape and it pulls forward; tap it again to slide it back.</p>' +
+          '<div class="vhs-case">' +
+            '<div class="vcr-display" aria-hidden="true"><span>▶ PLAY</span><span class="vcr-clock">SP 0:00:00</span><span>CH 3</span></div>' +
+            '<div class="tape-row" id="tapeRow">' + tapes + "</div>" +
+            '<div class="vhs-shelf-plank"><span class="rewind-sticker">Be kind · Rewind</span></div>' +
+          "</div>" +
+          '<div class="shelf-detail" id="tapeDetail" aria-live="polite">' +
+            shelfDetailHTML("Now showing", first.title, first.years, first.note) +
+          "</div>" +
+        "</section>";
+      }
+
+      function pickTape(i) {
+        var row = document.getElementById("tapeRow");
+        var detail = document.getElementById("tapeDetail");
+        if (!row || !detail) return;
+        shelfState.tape = shelfState.tape === i ? -1 : i;
+        row.querySelectorAll(".tape").forEach(function (el, j) {
+          var out = j === shelfState.tape;
+          el.classList.toggle("is-out", out);
+          el.setAttribute("aria-pressed", String(out));
+          el.setAttribute("aria-label", SERIES[j].title + ", " + SERIES[j].years + (out ? " — tap to slide it back" : " — tap to pull the tape forward"));
+        });
+        if (shelfState.tape === -1) {
+          detail.innerHTML = shelfDetailHTML("Tracking…", "Pick a tape", "Franco & Vikki's shelf", "Tap any tape on the shelf and it will pull forward, ready to play.");
+        } else {
+          var t = SERIES[shelfState.tape];
+          detail.innerHTML = shelfDetailHTML("Now showing", t.title, t.years, t.note);
+        }
+      }
+
       /* ---------- House interiors ----------
          The village is the home view. Tapping a house card sets the hash — #playlists, #books, #movies,
          #series — and that house's interior opens as its own view.
@@ -2123,6 +2697,12 @@
             '</div>';
         if (s.id === "playlists") {
           html += renderVinylShelf();
+        } else if (s.id === "books") {
+          html += renderBookshelf();
+        } else if (s.id === "movies") {
+          html += renderPosterShelf();
+        } else if (s.id === "series") {
+          html += renderVhsShelf();
         } else {
           html += '<div class="pick-groups' + (groups.length === 2 ? " pick-groups--two" : "") + '">';
           groups.forEach(function (g) { html += renderGroup(s, g); });
@@ -2136,6 +2716,7 @@
         houseView.innerHTML = html;
         bindProgressBar();
         bindCrate();
+        bindPosterShelf();
       }
 
       function openHouse(id, focus) {
@@ -2212,6 +2793,13 @@
         if (ev.target.closest("[data-vinyl-toggle]")) { toggleVinyl(); return; }
         if (ev.target.closest("[data-vinyl-next]")) { playTrack(vinylState.list, vinylState.index + 1); return; }
         if (ev.target.closest("[data-vinyl-prev]")) { playTrack(vinylState.list, vinylState.index - 1); return; }
+
+        var bookBtn = ev.target.closest("[data-book]");
+        if (bookBtn) { pickBook(parseInt(bookBtn.getAttribute("data-book"), 10)); return; }
+        var tapeBtn = ev.target.closest("[data-tape]");
+        if (tapeBtn) { pickTape(parseInt(tapeBtn.getAttribute("data-tape"), 10)); return; }
+        if (ev.target.closest("[data-poster-prev]")) { flipPoster(-1); return; }
+        if (ev.target.closest("[data-poster-next]")) { flipPoster(1); return; }
 
         var giftBtn = ev.target.closest(".gift-btn");
         if (giftBtn) {
