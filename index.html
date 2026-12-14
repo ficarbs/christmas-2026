@@ -650,7 +650,12 @@
       }
       .crate-stage::before { left: 0; border-right: 2px solid rgba(20, 10, 3, 0.7); }
       .crate-stage::after { right: 0; border-left: 2px solid rgba(20, 10, 3, 0.7); }
-      .crate-records { position: absolute; inset: 0; transform-style: preserve-3d; }
+      /* The records layer itself never takes the tap — only the
+         front record button does (its 3D neighbours are decorative
+         and pointer-events:none). Tap handling also lives on the
+         stage, so a tap anywhere on the crate plays the front
+         record even if 3D hit-testing lands on a layer above it. */
+      .crate-records { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
       .crate-records.is-fading { animation: crateFade 0.24s ease both; }
       @keyframes crateFade { from { opacity: 0; } to { opacity: 1; } }
       .crate-record {
@@ -666,8 +671,11 @@
       .crate-record[data-offset="-2"] { transform: translateX(-50%) translateY(42%) rotateX(-66deg) scale(0.96); opacity: 0.55; filter: brightness(0.72); z-index: 5; }
       .crate-record[data-offset="3"]  { transform: translateX(-50%) translateY(-27%) rotateX(24deg) scale(0.86); opacity: 0; z-index: 2; }
       .crate-record[data-offset="-3"] { transform: translateX(-50%) translateY(52%) rotateX(-72deg) scale(0.94); opacity: 0; z-index: 5; }
+      button.crate-record, button.crate-record * {
+        pointer-events: auto;
+      }
       button.crate-record {
-        pointer-events: auto; background: none; border: 0; padding: 0; margin: 0;
+        background: none; border: 0; padding: 0; margin: 0;
         font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
       }
       button.crate-record:hover { filter: brightness(1.06); }
@@ -1415,9 +1423,18 @@
         if (!stage) return;
         renderCrateRecords(false);
 
-        stage.addEventListener("click", function (ev) {
+        /* Tap-to-play lives on the whole stage, not just the front
+           button: the crate's 3D layers (flipped-past records
+           leaning in front, the front plank, preserve-3d hit
+           testing) can swallow the exact button hit, which left
+           taps doing nothing. The arrows, toggle, and Play button
+           sit outside the stage, so any unsuppressed click that
+           reaches here is a tap on the crate — play the front
+           record. Keyboard Enter/Space on the button still arrives
+           here as a click too. */
+        stage.addEventListener("click", function () {
           if (Date.now() < crateState.suppressClickUntil) return;
-          if (ev.target.closest("button.crate-record")) playCrateFront();
+          playCrateFront();
         });
 
         stage.addEventListener("keydown", function (ev) {
@@ -1486,9 +1503,24 @@
         function endDrag(ev, cancelled) {
           if (!drag || ev.pointerId !== drag.id) return;
           var dx = ev.clientX - drag.startX;
+          var dy = ev.clientY - drag.startY;
           var moved = drag.moved, vel = drag.vel;
           drag = null;
-          if (!moved) return;
+          if (!moved) {
+            /* A plain tap: play the front record right here on
+               pointer-up instead of relying solely on the click
+               that follows — if that click is swallowed (3D layer
+               hit-testing, pointer capture), the tap still loads
+               the track into the deck. Suppress the trailing click
+               so it can't toggle the record straight back off.
+               A mostly-vertical gesture is a page scroll, not a
+               tap, and never plays. */
+            if (!cancelled && Math.abs(dx) < 12 && Math.abs(dy) < 12) {
+              crateState.suppressClickUntil = Date.now() + 500;
+              playCrateFront();
+            }
+            return;
+          }
           /* A flip drag must never fall through to tap-to-play. */
           crateState.suppressClickUntil = Date.now() + 400;
           if (cancelled) { clearDragStyles(); return; }
