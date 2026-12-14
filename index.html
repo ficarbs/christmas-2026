@@ -598,29 +598,144 @@
         border-radius: 2px; background: rgba(253,249,238,.25); overflow: hidden; pointer-events: none;
       }
       .np-progress i { display: block; height: 100%; width: 0; background: #ff0033; border-radius: 2px; }
-      .shelf { margin-top: 2.1rem; }
-      .shelf-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1rem; margin-bottom: 0.3rem; }
-      .shelf-head h2 { font-family: "Playfair Display", Georgia, serif; font-weight: 900; font-size: clamp(1.55rem, 5vw, 2.1rem); margin: 0; }
-      .shelf-head .shelf-pl { font-weight: 800; color: var(--berry); }
-      @media (prefers-color-scheme: dark) { .shelf-head .shelf-pl { color: var(--gold); } }
-      .shelf-sub { color: var(--ink-soft); margin: 0 0 1.1rem; }
-      .shelf-sub a { font-weight: 800; color: var(--berry); }
-      @media (prefers-color-scheme: dark) { .shelf-sub a { color: var(--gold); } }
-      .vinyl-grid {
-        list-style: none; margin: 0; padding: 0;
-        display: grid; gap: 0.9rem;
-        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      /* ---------- Record crate: flip through one vinyl at a time ----------
+         One record front-and-center in a wooden crate; the next
+         records peek over its top edge, the ones already flipped
+         past lean toward you in front, their top arcs showing above
+         the crate's front plank. Flipping tips the front record
+         forward (rotateX, origin at its base) like thumbing a crate. */
+      .crate-section { margin-top: 2.1rem; scroll-margin-top: 0.8rem; }
+      .crate-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1rem; margin-bottom: 0.3rem; }
+      .crate-head h2 { font-family: "Playfair Display", Georgia, serif; font-weight: 900; font-size: clamp(1.55rem, 5vw, 2.1rem); margin: 0; }
+      .crate-sub { color: var(--ink-soft); margin: 0 0 1.1rem; }
+      .crate-sub a { font-weight: 800; color: var(--berry); }
+      @media (prefers-color-scheme: dark) { .crate-sub a { color: var(--gold); } }
+      .crate-toggle {
+        display: flex; gap: 0.35rem; max-width: 34rem; margin: 0 auto 1rem; padding: 0.35rem;
+        background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 999px;
       }
-      @media (min-width: 760px) { .vinyl-grid { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); } }
-      .vinyl-card {
-        width: 100%; height: 100%; text-align: center; cursor: pointer; font: inherit; color: var(--ink);
-        background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px;
-        padding: 1rem 0.7rem 0.95rem; display: flex; flex-direction: column; align-items: center; gap: 0.55rem;
-        transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      .crate-toggle button {
+        flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer;
+        font: inherit; font-weight: 800; font-size: 0.98rem; border-radius: 999px;
+        padding: 0.55rem 0.6rem; transition: background 0.18s ease, color 0.18s ease;
       }
-      .vinyl-card:hover { transform: translateY(-3px); border-color: var(--gold); box-shadow: var(--shadow); }
-      .vinyl-card.is-current { border-color: var(--berry); box-shadow: 0 0 0 2px var(--berry), var(--shadow); }
-      @media (prefers-reduced-motion: reduce) { .vinyl-card:hover { transform: none; } }
+      .crate-toggle button small { display: block; font-size: 0.74rem; font-weight: 700; opacity: 0.75; }
+      .crate-toggle button.is-active { background: var(--berry); color: #fdf9ee; box-shadow: 0 6px 16px rgba(126, 29, 34, 0.35); }
+      .crate-jump-row { text-align: center; margin: 0 0 0.9rem; }
+      .crate-jump {
+        border: 1.5px solid var(--gold); background: var(--surface); color: var(--ink);
+        border-radius: 999px; padding: 0.5rem 1.1rem; font: inherit; font-weight: 800; cursor: pointer;
+        box-shadow: var(--shadow); max-width: 100%;
+      }
+      .crate-jump:hover { background: var(--surface-2); }
+      .crate-wrap { position: relative; max-width: 700px; margin: 0 auto; }
+      .crate-stage {
+        position: relative; height: clamp(382px, 66vw, 462px); overflow: hidden;
+        border-radius: 20px; border: 1px solid rgba(60, 36, 19, 0.65);
+        background:
+          radial-gradient(ellipse at 50% 0%, rgba(243, 217, 139, 0.20), transparent 55%),
+          linear-gradient(180deg, #3a2412 0%, #2a180a 55%, #1c0f05 100%);
+        box-shadow: var(--shadow), inset 0 18px 34px rgba(0, 0, 0, 0.55), inset 0 -10px 24px rgba(0, 0, 0, 0.5);
+        perspective: 1150px; perspective-origin: 50% 38%;
+        touch-action: pan-y; user-select: none; -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent; cursor: grab;
+      }
+      .crate-stage:active { cursor: grabbing; }
+      .crate-stage:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+      /* Crate side walls */
+      .crate-stage::before, .crate-stage::after {
+        content: ""; position: absolute; top: 0; bottom: 0; width: 30px; z-index: 8; pointer-events: none;
+        background: repeating-linear-gradient(180deg, #5a3a1e 0 44px, #4a2e16 44px 48px);
+        box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.55);
+      }
+      .crate-stage::before { left: 0; border-right: 2px solid rgba(20, 10, 3, 0.7); }
+      .crate-stage::after { right: 0; border-left: 2px solid rgba(20, 10, 3, 0.7); }
+      .crate-records { position: absolute; inset: 0; transform-style: preserve-3d; }
+      .crate-records.is-fading { animation: crateFade 0.24s ease both; }
+      @keyframes crateFade { from { opacity: 0; } to { opacity: 1; } }
+      .crate-record {
+        position: absolute; left: 50%; bottom: 52px; width: min(64vw, 332px); aspect-ratio: 1;
+        transform-origin: 50% 100%; pointer-events: none;
+        transition: transform 0.48s cubic-bezier(0.22, 0.9, 0.28, 1), opacity 0.48s ease, filter 0.48s ease;
+        will-change: transform;
+      }
+      .crate-record[data-offset="2"]  { transform: translateX(-50%) translateY(-20%) rotateX(20deg) scale(0.90); opacity: 0.58; filter: brightness(0.62); z-index: 3; }
+      .crate-record[data-offset="1"]  { transform: translateX(-50%) translateY(-11%) rotateX(14deg) scale(0.95); opacity: 0.85; filter: brightness(0.82); z-index: 4; }
+      .crate-record[data-offset="0"]  { transform: translateX(-50%) translateY(0) rotateX(5deg) scale(1); opacity: 1; z-index: 6; }
+      .crate-record[data-offset="-1"] { transform: translateX(-50%) translateY(21%) rotateX(-58deg) scale(0.985); opacity: 0.96; z-index: 7; }
+      .crate-record[data-offset="-2"] { transform: translateX(-50%) translateY(42%) rotateX(-66deg) scale(0.96); opacity: 0.55; filter: brightness(0.72); z-index: 5; }
+      .crate-record[data-offset="3"]  { transform: translateX(-50%) translateY(-27%) rotateX(24deg) scale(0.86); opacity: 0; z-index: 2; }
+      .crate-record[data-offset="-3"] { transform: translateX(-50%) translateY(52%) rotateX(-72deg) scale(0.94); opacity: 0; z-index: 5; }
+      button.crate-record {
+        pointer-events: auto; background: none; border: 0; padding: 0; margin: 0;
+        font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+      }
+      button.crate-record:hover { filter: brightness(1.06); }
+      button.crate-record:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; border-radius: 18px; }
+      .crate-sleeve {
+        position: absolute; inset: 5% 0.5% -1%; border-radius: 13px; display: block;
+        background: var(--label, #a4262c);
+        background: linear-gradient(155deg, color-mix(in srgb, var(--label, #a4262c) 72%, #fdf9ee) 0%, var(--label, #a4262c) 42%, color-mix(in srgb, var(--label, #a4262c) 62%, #140c05) 100%);
+        box-shadow: 0 18px 34px rgba(0, 0, 0, 0.5), inset 0 0 0 1.5px rgba(253, 249, 238, 0.28);
+      }
+      .crate-record .vinyl { display: block; width: 93%; margin: 1.5% auto 0; position: relative; z-index: 1; }
+      .crate-record .vinyl-label span { font-size: clamp(0.74rem, 2.7vw, 0.98rem); -webkit-line-clamp: 5; transform: translateY(-16%); }
+      .crate-record.is-current .crate-sleeve { box-shadow: 0 18px 34px rgba(0, 0, 0, 0.5), inset 0 0 0 2.5px rgba(243, 217, 139, 0.95); }
+      /* Crate front plank, over the records' bases */
+      .crate-front {
+        position: absolute; left: 0; right: 0; bottom: 0; height: 80px; z-index: 10; pointer-events: none;
+        display: grid; place-items: center;
+        background:
+          linear-gradient(180deg, rgba(253, 249, 238, 0.16), rgba(0, 0, 0, 0.22) 18%, rgba(0, 0, 0, 0.38)),
+          repeating-linear-gradient(90deg, #6b4525 0 86px, #55351c 86px 90px);
+        border-top: 3px solid #7d552f;
+        box-shadow: 0 -10px 24px rgba(0, 0, 0, 0.45), inset 0 2px 0 rgba(253, 249, 238, 0.22);
+      }
+      .crate-front::before, .crate-front::after {
+        content: ""; position: absolute; top: 50%; width: 52px; height: 13px; margin-top: -7px;
+        border-radius: 999px; background: rgba(20, 10, 3, 0.72);
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(253, 249, 238, 0.18);
+      }
+      .crate-front::before { left: 7%; }
+      .crate-front::after { right: 7%; }
+      .crate-front-label {
+        font-family: "Playfair Display", Georgia, serif; font-weight: 900;
+        letter-spacing: 0.14em; text-transform: uppercase; font-size: clamp(0.82rem, 3.4vw, 1.05rem);
+        color: #f3d98b; text-shadow: 0 2px 3px rgba(0, 0, 0, 0.7); text-align: center; padding: 0 4.2rem;
+      }
+      .crate-arrow {
+        position: absolute; top: 42%; z-index: 20; width: 50px; height: 50px; border-radius: 50%;
+        border: 1.5px solid rgba(243, 217, 139, 0.75); cursor: pointer;
+        background: rgba(28, 17, 8, 0.82); color: #fdf9ee; font-size: 1.35rem; line-height: 1;
+        display: grid; place-items: center; padding: 0;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+        transition: transform 0.16s ease, background 0.16s ease;
+      }
+      .crate-arrow:hover { background: rgba(164, 38, 44, 0.92); transform: scale(1.07); }
+      .crate-arrow-prev { left: 0.55rem; }
+      .crate-arrow-next { right: 0.55rem; }
+      .crate-info { text-align: center; max-width: 36rem; margin: 1.05rem auto 0; }
+      .crate-position { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--berry); margin: 0 0 0.35rem; }
+      @media (prefers-color-scheme: dark) { .crate-position { color: var(--gold); } }
+      .crate-title { font-family: "Playfair Display", Georgia, serif; font-weight: 900; font-size: clamp(1.45rem, 5vw, 2rem); line-height: 1.15; margin: 0 0 0.2rem; min-height: 2.3em; display: flex; align-items: center; justify-content: center; }
+      .crate-artist { color: var(--ink-soft); font-weight: 700; font-size: 1.05rem; margin: 0 0 0.8rem; }
+      .crate-progress { height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; max-width: 20rem; margin: 0 auto 1rem; }
+      .crate-progress i { display: block; height: 100%; width: 0; background: var(--berry); border-radius: 3px; transition: width 0.35s ease; }
+      @media (prefers-color-scheme: dark) { .crate-progress i { background: var(--gold); } }
+      .crate-play {
+        border: 0; background: var(--berry); color: #fdf9ee; border-radius: 999px;
+        padding: 0.75rem 1.7rem; font: inherit; font-weight: 800; font-size: 1.05rem; cursor: pointer;
+        box-shadow: 0 12px 26px rgba(126, 29, 34, 0.35);
+        transition: transform 0.16s ease, background 0.16s ease;
+      }
+      .crate-play:hover { background: var(--berry-deep); transform: translateY(-2px); }
+      .crate-hint { color: var(--ink-soft); font-size: 0.92rem; font-weight: 700; margin: 0.85rem 0 0; }
+      @media (prefers-reduced-motion: reduce) {
+        /* Crossfade instead of the 3D tip */
+        .crate-record { transition: opacity 0.2s ease; }
+        .crate-arrow, .crate-play, .crate-toggle button, .crate-progress i { transition: none; }
+        .crate-arrow:hover, .crate-play:hover { transform: none; }
+      }
       .vinyl {
         position: relative; flex: none; width: min(100%, 150px); aspect-ratio: 1; border-radius: 50%;
         background:
@@ -648,13 +763,13 @@
         transform: translate(-50%, -50%); border-radius: 50%;
         background: #1c1108; box-shadow: 0 0 0 1.5px rgba(243,217,139,.8);
       }
-      .vinyl-card.is-playing .vinyl, .np-bar.is-playing .vinyl,
+      .crate-record.is-playing .vinyl, .np-bar.is-playing .vinyl,
       .player-art.is-playing .deck-vinyl .vinyl { animation: vinylSpin 3.8s linear infinite; }
-      .vinyl-card.is-paused .vinyl, .np-bar.is-paused .vinyl,
+      .crate-record.is-paused .vinyl, .np-bar.is-paused .vinyl,
       .player-art.is-paused .deck-vinyl .vinyl { animation: vinylSpin 3.8s linear infinite paused; }
       @keyframes vinylSpin { to { transform: rotate(360deg); } }
       @media (prefers-reduced-motion: reduce) {
-        .vinyl-card.is-playing .vinyl, .vinyl-card.is-paused .vinyl,
+        .crate-record.is-playing .vinyl, .crate-record.is-paused .vinyl,
         .np-bar.is-playing .vinyl, .np-bar.is-paused .vinyl,
         .player-art.is-playing .deck-vinyl .vinyl,
         .player-art.is-paused .deck-vinyl .vinyl { animation: none; }
@@ -662,11 +777,11 @@
       .vinyl-title { font-weight: 800; line-height: 1.25; font-size: 0.98rem; }
       .vinyl-artist { color: var(--ink-soft); font-size: 0.88rem; font-weight: 700; margin-top: -0.35rem; }
       .vinyl-badge {
-        display: none; align-items: center; gap: 0.4rem; margin-top: auto;
+        display: none; align-items: center; gap: 0.4rem; margin: 0 0 0.8rem;
         font-size: 0.74rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--berry);
       }
       @media (prefers-color-scheme: dark) { .vinyl-badge { color: var(--gold); } }
-      .vinyl-card.is-current .vinyl-badge { display: inline-flex; }
+      .vinyl-badge.is-shown { display: inline-flex; }
       .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
       .eq i { width: 3px; background: currentColor; border-radius: 2px; height: 5px; }
       .is-playing .eq i { animation: eqBounce 0.9s ease-in-out infinite; }
@@ -685,7 +800,7 @@
       }
       .np-bar .vinyl { width: 46px; }
       .np-bar .vinyl-label span { display: none; }
-      .np-bar-text { flex: 1; min-width: 0; line-height: 1.2; }
+      .np-bar-text { flex: 1; min-width: 0; line-height: 1.2; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 0.2rem 0; min-height: 0; }
       .np-bar-title {
         font-weight: 800; line-height: 1.18; display: -webkit-box;
         -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
@@ -912,7 +1027,7 @@
           id: "playlists",
           house: "The Music House",
           title: "Christmas Playlists",
-          blurb: "Every song from our two Christmas playlists, pressed onto vinyl. Tap a record and it plays right here — no account, no app, just press play and the season starts.",
+          blurb: "Every song from our two Christmas playlists, pressed onto vinyl in a record crate. Flip through it one record at a time, tap the front record, and it plays right here — no account, no app, just press play and the season starts.",
           banner: "banner-playlists",
           img: window.__VIMG[4],
           imgAlt: "Inside the Music House: an upright piano and a record player on a wooden table, a guitar resting by shelves of vinyl records, garlands and string lights overhead, and snow falling outside the big frosted window",
@@ -968,7 +1083,7 @@
         { key: "shared", name: "Shared Favorites", who: "From both of us" }
       ];
 
-      /* ---------- Music House vinyl shelf ----------
+      /* ---------- Music House record crate ----------
          Every track from Franco's "Christmas 2026" and Vikki's
          "Christmas Remix" playlists, as its own record. Tapping a
          record plays that exact track in the in-page player above
@@ -1065,6 +1180,338 @@
           '<span class="vinyl-label"><span>' + esc(title) + "</span></span></span>";
       }
 
+      /* ---------- Record crate browsing ----------
+         Flip through the shelf like a record crate, one vinyl at a
+         time: the front record tips forward to reveal the next one
+         behind it, flipped-past records lean toward you in front.
+         Swipe, the side arrows, or ←/→ keys flip; tapping the front
+         record (or the Play button) plays it in the deck above.
+         Flipping never touches playback — but when playback moves
+         (deck Prev/Next, auto-advance), the crate follows it. */
+      var crateState = {
+        list: "franco",
+        indexes: { franco: 0, vikki: 0 },
+        animating: false, timer: null, suppressClickUntil: 0
+      };
+
+      function crateIndex() { return crateState.indexes[crateState.list]; }
+      function crateFrontIsCurrent() {
+        return vinylState.list === crateState.list && vinylState.index === crateIndex();
+      }
+      function crateReducedMotion() {
+        return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      }
+
+      function crateRecordHTML(pl, index, offset) {
+        var len = pl.tracks.length;
+        var i = ((index % len) + len) % len;
+        var t = pl.tracks[i];
+        var color = LABEL_COLORS[i % LABEL_COLORS.length];
+        var current = vinylState.list === pl.key && vinylState.index === i;
+        var cls = "crate-record" + (current ? " is-current" : "") +
+          (current && vinylState.playing ? " is-playing" : "") +
+          (current && !vinylState.playing ? " is-paused" : "");
+        var inner = '<span class="crate-sleeve" aria-hidden="true"></span>' + vinylDisc(t[0], color);
+        if (offset === 0) {
+          return '<button type="button" class="' + cls + '" data-offset="0" data-index="' + i + '" ' +
+            'style="--label:' + color + '" aria-label="' + (current && vinylState.playing ? "Pause " : "Play ") +
+            esc(t[0]) + " by " + esc(t[1]) + " — record " + (i + 1) + " of " + len + '">' + inner + "</button>";
+        }
+        return '<div class="' + cls + '" data-offset="' + offset + '" data-index="' + i + '" ' +
+          'style="--label:' + color + '" aria-hidden="true">' + inner + "</div>";
+      }
+
+      function renderCrateRecords(fade) {
+        var container = document.getElementById("crateRecords");
+        var pl = playlistByKey(crateState.list);
+        if (!container || !pl) return;
+        var idx = crateIndex();
+        container.innerHTML = [2, 1, 0, -1, -2].map(function (off) {
+          return crateRecordHTML(pl, idx + off, off);
+        }).join("");
+        container.classList.remove("is-fading");
+        if (fade) { void container.offsetWidth; container.classList.add("is-fading"); }
+        updateCrateUI();
+      }
+
+      function updateCrateUI() {
+        var section = document.getElementById("crateSection");
+        var pl = playlistByKey(crateState.list);
+        if (!section || !pl) return;
+        var idx = crateIndex();
+        var track = pl.tracks[idx];
+        var frontCurrent = crateFrontIsCurrent();
+        document.querySelectorAll("[data-crate-list]").forEach(function (b) {
+          var active = b.getAttribute("data-crate-list") === crateState.list;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", String(active));
+        });
+        var link = document.getElementById("cratePlaylistLink");
+        if (link) {
+          link.href = pl.url;
+          link.textContent = "open “" + pl.playlist + "” on YouTube Music ↗";
+        }
+        var frontLabel = document.getElementById("crateFrontLabel");
+        if (frontLabel) frontLabel.textContent = pl.playlist;
+        var pos = document.getElementById("cratePosition");
+        if (pos) pos.textContent = pl.name + " · Record " + (idx + 1) + " of " + pl.tracks.length;
+        var title = document.getElementById("crateTitle");
+        if (title) title.textContent = track[0];
+        var artist = document.getElementById("crateArtist");
+        if (artist) artist.textContent = track[1];
+        var progress = document.getElementById("crateProgressFill");
+        if (progress) progress.style.width = ((idx + 1) / pl.tracks.length * 100) + "%";
+        var badge = document.getElementById("crateBadge");
+        if (badge) {
+          badge.classList.toggle("is-shown", frontCurrent);
+          var badgeText = document.getElementById("crateBadgeText");
+          if (badgeText) badgeText.textContent = vinylState.playing ? "Now playing" : "Paused";
+          badge.classList.toggle("is-playing", frontCurrent && vinylState.playing);
+        }
+        var playBtn = document.getElementById("cratePlayBtn");
+        if (playBtn) {
+          playBtn.textContent = frontCurrent
+            ? (vinylState.blocked ? "▶ Play on YouTube" : vinylState.playing ? "⏸ Pause" : "▶ Resume")
+            : "▶ Play this record";
+          playBtn.setAttribute("aria-label",
+            (frontCurrent && vinylState.playing ? "Pause " : "Play ") + track[0] + " by " + track[1]);
+        }
+        var jump = document.getElementById("crateJump");
+        if (jump) {
+          var nowTrack = currentTrack();
+          jump.hidden = !nowTrack || frontCurrent;
+          if (nowTrack) {
+            jump.textContent = "♪ Jump to now playing — " + nowTrack[0];
+            jump.setAttribute("aria-label", "Jump to the now playing record, " + nowTrack[0] + " by " + nowTrack[1]);
+          }
+        }
+        var stage = document.getElementById("crateStage");
+        if (stage) {
+          stage.setAttribute("aria-label",
+            "Record crate — " + pl.name + ", record " + (idx + 1) + " of " + pl.tracks.length +
+            ": " + track[0] + " by " + track[1] +
+            ". Swipe or use the left and right arrow keys to flip through the crate; tap the front record to play it.");
+        }
+        if (!crateState.animating) {
+          var front = section.querySelector("button.crate-record");
+          if (front) {
+            front.classList.toggle("is-current", frontCurrent);
+            front.classList.toggle("is-playing", frontCurrent && vinylState.playing);
+            front.classList.toggle("is-paused", frontCurrent && !vinylState.playing);
+            front.setAttribute("aria-label",
+              (frontCurrent && vinylState.playing ? "Pause " : "Play ") + track[0] + " by " + track[1] +
+              " — record " + (idx + 1) + " of " + pl.tracks.length);
+          }
+        }
+      }
+
+      function finishCrateTransition() {
+        if (crateState.timer) { clearTimeout(crateState.timer); crateState.timer = null; }
+        if (crateState.animating) {
+          crateState.animating = false;
+          renderCrateRecords(false);
+        }
+      }
+
+      /* Move the crate's front record. Adjacent moves tip the front
+         record forward/back (the existing records shift one slot and
+         CSS transitions carry them); jumps and crate switches — and
+         every move under reduced motion — crossfade instead. */
+      function transitionCrateTo(listKey, index, dir, animate) {
+        var pl = playlistByKey(listKey);
+        if (!pl) return;
+        index = ((index % pl.tracks.length) + pl.tracks.length) % pl.tracks.length;
+        if (listKey === crateState.list && index === crateIndex()) { updateCrateUI(); return; }
+        finishCrateTransition();
+        var container = document.getElementById("crateRecords");
+        if (!animate || !dir || listKey !== crateState.list || crateReducedMotion() || !container) {
+          crateState.list = listKey;
+          crateState.indexes[listKey] = index;
+          renderCrateRecords(true);
+          return;
+        }
+        crateState.indexes[listKey] = index;
+        crateState.animating = true;
+        container.querySelectorAll(".crate-record").forEach(function (el) {
+          var off = Number(el.getAttribute("data-offset")) - dir;
+          el.setAttribute("data-offset", String(off));
+          el.style.transform = "";
+          el.style.opacity = "";
+          el.style.transition = "";
+          if (el.tagName === "BUTTON") { el.disabled = true; el.tabIndex = -1; }
+        });
+        updateCrateUI();
+        crateState.timer = setTimeout(function () {
+          crateState.timer = null;
+          crateState.animating = false;
+          renderCrateRecords(false);
+        }, 500);
+      }
+
+      function flipCrate(dir) {
+        transitionCrateTo(crateState.list, crateIndex() + dir, dir, true);
+      }
+
+      function switchCrate(listKey) {
+        if (listKey === crateState.list) return;
+        transitionCrateTo(listKey, crateState.indexes[listKey] || 0, 0, false);
+      }
+
+      /* Playback moved (deck Prev/Next, auto-advance): the crate
+         follows the playing record, tipping if it's the next one. */
+      function syncCrateToPlaying(listKey, index) {
+        if (listKey === crateState.list && index === crateIndex()) { updateCrateUI(); return; }
+        var dir = 0, animate = false;
+        if (listKey === crateState.list) {
+          var len = playlistByKey(listKey).tracks.length;
+          var delta = ((index - crateIndex()) % len + len) % len;
+          if (delta === 1) { dir = 1; animate = true; }
+          else if (delta === len - 1) { dir = -1; animate = true; }
+        }
+        transitionCrateTo(listKey, index, dir, animate);
+      }
+
+      function jumpToNowPlaying() {
+        if (!vinylState.list) return;
+        transitionCrateTo(vinylState.list, vinylState.index, 0, false);
+        var section = document.getElementById("crateSection");
+        if (section) {
+          var r = section.getBoundingClientRect();
+          if (r.top < 0 || r.bottom > window.innerHeight) {
+            section.scrollIntoView({ behavior: crateReducedMotion() ? "auto" : "smooth", block: "start" });
+          }
+        }
+      }
+
+      function playCrateFront() {
+        if (crateFrontIsCurrent()) toggleVinyl();
+        else playTrack(crateState.list, crateIndex());
+      }
+
+      /* Record positions by slot offset, for drag interpolation:
+         [translateY % of record height, rotateX, scale, opacity]
+         — matches the CSS slot transforms. */
+      var CRATE_STOPS = {
+        "-3": [52, -72, 0.94, 0], "-2": [42, -66, 0.96, 0.55], "-1": [21, -58, 0.985, 0.96],
+        "0": [0, 5, 1, 1], "1": [-11, 14, 0.95, 0.85], "2": [-20, 20, 0.90, 0.58],
+        "3": [-27, 24, 0.86, 0]
+      };
+      function crateDragStyle(offsetFloat, recordHeight) {
+        var o = Math.max(-3, Math.min(3, offsetFloat));
+        var lo = Math.floor(o), hi = Math.ceil(o), t = o - lo;
+        var a = CRATE_STOPS[String(lo)], b = CRATE_STOPS[String(hi)];
+        function mix(i) { return a[i] + (b[i] - a[i]) * t; }
+        return {
+          transform: "translateX(-50%) translateY(" + (mix(0) * recordHeight / 100).toFixed(1) + "px) rotateX(" +
+            mix(1).toFixed(1) + "deg) scale(" + mix(2).toFixed(3) + ")",
+          opacity: String(mix(3).toFixed(3))
+        };
+      }
+
+      /* Swipe / drag thumbing, keyboard flipping, tap-to-play.
+         Bound after each house render, since the crate is re-created. */
+      function bindCrate() {
+        var stage = document.getElementById("crateStage");
+        if (!stage) return;
+        renderCrateRecords(false);
+
+        stage.addEventListener("click", function (ev) {
+          if (Date.now() < crateState.suppressClickUntil) return;
+          if (ev.target.closest("button.crate-record")) playCrateFront();
+        });
+
+        stage.addEventListener("keydown", function (ev) {
+          if (ev.key === "ArrowRight") { flipCrate(1); ev.preventDefault(); }
+          else if (ev.key === "ArrowLeft") { flipCrate(-1); ev.preventDefault(); }
+          else if ((ev.key === "Enter" || ev.key === " ") && ev.target === stage) {
+            playCrateFront(); ev.preventDefault();
+          } else if (ev.key === "Home") {
+            transitionCrateTo(crateState.list, 0, 0, false); ev.preventDefault();
+          } else if (ev.key === "End") {
+            transitionCrateTo(crateState.list, playlistByKey(crateState.list).tracks.length - 1, 0, false);
+            ev.preventDefault();
+          }
+        });
+
+        var drag = null;
+        function clearDragStyles() {
+          stage.querySelectorAll(".crate-record").forEach(function (el) {
+            el.style.transition = "";
+            el.style.transform = "";
+            el.style.opacity = "";
+          });
+        }
+        stage.addEventListener("pointerdown", function (ev) {
+          if (crateState.animating || (ev.button != null && ev.button > 0)) return;
+          drag = {
+            id: ev.pointerId, startX: ev.clientX, startY: ev.clientY,
+            lastX: ev.clientX, lastT: performance.now(), vel: 0,
+            moved: false, captured: false
+          };
+        });
+        stage.addEventListener("pointermove", function (ev) {
+          if (!drag || ev.pointerId !== drag.id) return;
+          var dx = ev.clientX - drag.startX;
+          var dy = ev.clientY - drag.startY;
+          if (!drag.moved) {
+            if (Math.abs(dx) < 9) return;
+            if (Math.abs(dy) > Math.abs(dx) * 1.4) { drag = null; return; }
+            drag.moved = true;
+            try { stage.setPointerCapture(ev.pointerId); drag.captured = true; } catch (e) {}
+          }
+          var now = performance.now();
+          var dt = Math.max(1, now - drag.lastT);
+          drag.vel = drag.vel * 0.6 + ((ev.clientX - drag.lastX) / dt) * 0.4;
+          drag.lastX = ev.clientX; drag.lastT = now;
+          /* progress > 0 thumbs forward to the next record */
+          var progress = Math.max(-1, Math.min(1, -dx / 150));
+          if (crateReducedMotion()) {
+            var front = stage.querySelector("button.crate-record");
+            if (front) {
+              front.style.transition = "none";
+              front.style.transform = "translateX(calc(-50% + " + (dx * 0.3).toFixed(1) + "px)) rotateX(5deg)";
+              front.style.opacity = String(1 - Math.abs(progress) * 0.35);
+            }
+          } else {
+            stage.querySelectorAll(".crate-record").forEach(function (el) {
+              var base = Number(el.getAttribute("data-offset"));
+              var style = crateDragStyle(base - progress, el.offsetHeight);
+              el.style.transition = "none";
+              el.style.transform = style.transform;
+              el.style.opacity = style.opacity;
+            });
+          }
+          ev.preventDefault();
+        });
+        function endDrag(ev, cancelled) {
+          if (!drag || ev.pointerId !== drag.id) return;
+          var dx = ev.clientX - drag.startX;
+          var moved = drag.moved, vel = drag.vel;
+          drag = null;
+          if (!moved) return;
+          /* A flip drag must never fall through to tap-to-play. */
+          crateState.suppressClickUntil = Date.now() + 400;
+          if (cancelled) { clearDragStyles(); return; }
+          var progress = -dx / 150;
+          var dir = 0;
+          if (progress > 0.32 || vel < -0.45) dir = 1;
+          else if (progress < -0.32 || vel > 0.45) dir = -1;
+          if (dir) {
+            /* Hand the dragged positions to the flip transition:
+               flipCrate clears the inline styles as slots shift, so
+               records carry on from where the thumb left them. */
+            stage.querySelectorAll(".crate-record").forEach(function (el) {
+              el.style.transition = "";
+            });
+            flipCrate(dir);
+          } else {
+            clearDragStyles();
+          }
+        }
+        stage.addEventListener("pointerup", function (ev) { endDrag(ev, false); });
+        stage.addEventListener("pointercancel", function (ev) { endDrag(ev, true); });
+      }
+
       function renderVinylShelf() {
         var html =
           '<div class="player-deck" id="playerDeck">' +
@@ -1072,7 +1519,7 @@
               /* Audio-only stage: thumbnail album art + spinning
                  record. Tapping it toggles play/pause; the concealed
                  embed iframe is appended beside it by insertEmbed. */
-              '<button type="button" class="player-art" id="playerArt" data-vinyl-art disabled aria-label="Pick a record off the shelf to play">' +
+              '<button type="button" class="player-art" id="playerArt" data-vinyl-art disabled aria-label="Pick a record from the crate to play">' +
                 '<img class="np-thumb" id="npThumb" alt="" hidden />' +
                 '<span class="player-art-shade" aria-hidden="true"></span>' +
                 '<span class="deck-vinyl" id="deckVinyl" aria-hidden="true" hidden>' +
@@ -1081,8 +1528,8 @@
                 '<span class="deck-play-badge" id="deckPlayBadge" aria-hidden="true" hidden>▶</span>' +
                 '<span class="player-idle" id="playerIdle">' +
                   vinylDisc("Christmas with the Carbajals", "#a4262c") +
-                  '<span class="idle-title">Pick a record off the shelf</span>' +
-                  "<small>Tap any vinyl below and it plays right here in the Music House.</small>" +
+                  '<span class="idle-title">Pick a record from the crate</span>' +
+                  "<small>Flip through the crate below and tap a record — it plays right here in the Music House.</small>" +
                 "</span>" +
               "</button>" +
               '<div class="player-blocked" id="playerBlocked" hidden>' +
@@ -1098,7 +1545,7 @@
             '<div class="player-info" aria-live="polite">' +
               '<p class="np-kicker" id="npKicker">The record player</p>' +
               '<p class="np-title" id="npTitle">Nothing on the turntable yet</p>' +
-              '<p class="np-artist" id="npArtist">Franco\'s and Vikki\'s Christmas records are on the shelves below.</p>' +
+              '<p class="np-artist" id="npArtist">Franco\'s and Vikki\'s Christmas records are in the crate below — flip through and pick one.</p>' +
               '<div class="yt-progress-wrap" id="ytProgressWrap" hidden>' +
                 '<div class="yt-progress" id="ytProgress" role="slider" tabindex="0" aria-label="Seek through the track" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0:00 of 0:00">' +
                   '<div class="yt-progress-buffer" id="ytBuffer"></div>' +
@@ -1116,30 +1563,39 @@
               '<p class="player-hint" id="npHint" hidden>If the music doesn\'t start on its own, tap ▶ Play or tap the record — iPhones sometimes ask for that one extra tap.</p>' +
             "</div>" +
           "</div>";
-        PLAYLISTS.forEach(function (pl) {
-          html +=
-            '<section class="shelf" aria-label="' + esc(pl.name) + '">' +
-              '<div class="shelf-head"><h2>' + esc(pl.name) + '</h2><span class="shelf-pl">“' + esc(pl.playlist) + '” · ' + pl.tracks.length + " records</span></div>" +
-              '<p class="shelf-sub">Tap a record to play it here, or <a href="' + esc(pl.url) + '" target="_blank" rel="noopener">open the full playlist on YouTube Music ↗</a>.</p>' +
-              '<ul class="vinyl-grid">';
-          pl.tracks.forEach(function (t, i) {
-            html +=
-              "<li>" +
-                '<button type="button" class="vinyl-card" data-track data-list="' + pl.key + '" data-index="' + i + '" ' +
-                  'aria-label="Play ' + esc(t[0]) + " by " + esc(t[1]) + '">' +
-                  vinylDisc(t[0], LABEL_COLORS[i % LABEL_COLORS.length]) +
-                  '<span class="vinyl-title">' + esc(t[0]) + "</span>" +
-                  '<span class="vinyl-artist">' + esc(t[1]) + "</span>" +
-                  '<span class="vinyl-badge"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="vinyl-badge-text">Now playing</span></span>' +
-                "</button>" +
-              "</li>";
-          });
-          html += "</ul></section>";
-        });
+        html +=
+          '<section class="crate-section" id="crateSection" aria-label="Record crate">' +
+            '<div class="crate-head"><h2>Flip through the crate</h2></div>' +
+            '<p class="crate-sub">One record at a time, like thumbing through a crate at the record store. Swipe, tap the arrows, or use your ← → keys to flip — tap the front record to play it here, or <a id="cratePlaylistLink" href="#" target="_blank" rel="noopener">open the playlist on YouTube Music ↗</a>.</p>' +
+            '<div class="crate-toggle" role="group" aria-label="Choose a crate">' +
+              '<button type="button" data-crate-list="franco" aria-pressed="true">Franco&rsquo;s crate<small>“Christmas 2026” · 24 records</small></button>' +
+              '<button type="button" data-crate-list="vikki" aria-pressed="false">Vikki&rsquo;s crate<small>“Christmas Remix” · 5 records</small></button>' +
+            "</div>" +
+            '<div class="crate-jump-row"><button type="button" class="crate-jump" id="crateJump" data-crate-jump hidden></button></div>' +
+            '<div class="crate-wrap">' +
+              '<div class="crate-stage" id="crateStage" tabindex="0" role="group" aria-label="Record crate">' +
+                '<div class="crate-records" id="crateRecords"></div>' +
+                '<div class="crate-front" aria-hidden="true"><span class="crate-front-label" id="crateFrontLabel">Christmas 2026</span></div>' +
+              "</div>" +
+              '<button type="button" class="crate-arrow crate-arrow-prev" data-crate-prev aria-label="Flip back to the previous record">‹</button>' +
+              '<button type="button" class="crate-arrow crate-arrow-next" data-crate-next aria-label="Flip to the next record">›</button>' +
+            "</div>" +
+            '<div class="crate-info">' +
+              '<div aria-live="polite">' +
+                '<p class="crate-position" id="cratePosition"></p>' +
+                '<p class="crate-title" id="crateTitle"></p>' +
+                '<p class="crate-artist" id="crateArtist"></p>' +
+                '<span class="vinyl-badge" id="crateBadge"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="crateBadgeText">Now playing</span></span>' +
+              "</div>" +
+              '<div class="crate-progress" aria-hidden="true"><i id="crateProgressFill"></i></div>' +
+              '<button type="button" class="crate-play" id="cratePlayBtn" data-crate-play>▶ Play this record</button>' +
+              '<p class="crate-hint">Flipping never interrupts the music — the record on the turntable keeps playing while you browse.</p>' +
+            "</div>" +
+          "</section>";
         html +=
           '<div class="np-bar" id="npBar" hidden>' +
             vinylDisc("", "#a4262c") +
-            '<span class="np-bar-text"><span class="np-bar-title" id="npBarTitle"></span><span class="np-bar-artist" id="npBarArtist"></span></span>' +
+            '<button type="button" class="np-bar-text" data-crate-jump aria-label="Jump to the now playing record in the crate"><span class="np-bar-title" id="npBarTitle"></span><span class="np-bar-artist" id="npBarArtist"></span></button>' +
             '<button type="button" class="np-btn" data-vinyl-prev aria-label="Previous track">⏮</button>' +
             '<button type="button" class="np-btn" data-vinyl-toggle aria-label="Play or pause">⏸</button>' +
             '<button type="button" class="np-btn" data-vinyl-next aria-label="Next track">⏭</button>' +
@@ -1246,16 +1702,7 @@
       function setVinylUI() {
         var pl = playlistByKey(vinylState.list);
         var track = pl && vinylState.index >= 0 ? pl.tracks[vinylState.index] : null;
-        document.querySelectorAll("[data-track]").forEach(function (card) {
-          var current = track && card.getAttribute("data-list") === vinylState.list &&
-            Number(card.getAttribute("data-index")) === vinylState.index;
-          card.classList.toggle("is-current", !!current);
-          card.classList.toggle("is-playing", !!current && vinylState.playing);
-          card.classList.toggle("is-paused", !!current && !vinylState.playing);
-          if (current) card.setAttribute("aria-current", "true"); else card.removeAttribute("aria-current");
-          var badge = card.querySelector(".vinyl-badge-text");
-          if (badge && current) badge.textContent = vinylState.playing ? "Now playing" : "Paused";
-        });
+        updateCrateUI();
         var bar = document.getElementById("npBar");
         if (bar) {
           bar.hidden = !track;
@@ -1279,7 +1726,7 @@
           art.classList.toggle("is-paused", !!track && !vinylState.playing);
           art.setAttribute("aria-label", track
             ? (vinylState.playing ? "Pause " : "Play ") + track[0] + " by " + track[1]
-            : "Pick a record off the shelf to play");
+            : "Pick a record from the crate to play");
         }
         var idle = document.getElementById("playerIdle");
         if (idle) idle.hidden = !!track;
@@ -1450,6 +1897,7 @@
           insertEmbed(pl.tracks[index]);
           setVinylUI();
         }
+        syncCrateToPlaying(listKey, vinylState.index);
         if (!keepScroll) {
           var deck = document.getElementById("playerDeck");
           if (deck) {
@@ -1592,6 +2040,8 @@
       }
 
       function stopVinyl() {
+        if (crateState.timer) { clearTimeout(crateState.timer); crateState.timer = null; }
+        crateState.animating = false;
         clearTimeout(vinylState.readyTimer);
         clearTimeout(vinylState.stuckTimer);
         vinylState.wantPlay = false;
@@ -1653,6 +2103,7 @@
         '</main>';
         houseView.innerHTML = html;
         bindProgressBar();
+        bindCrate();
       }
 
       function openHouse(id, focus) {
@@ -1714,14 +2165,12 @@
           return;
         }
 
-        var trackCard = ev.target.closest("[data-track]");
-        if (trackCard) {
-          var listKey = trackCard.getAttribute("data-list");
-          var trackIndex = Number(trackCard.getAttribute("data-index"));
-          if (vinylState.list === listKey && vinylState.index === trackIndex) toggleVinyl();
-          else playTrack(listKey, trackIndex);
-          return;
-        }
+        var crateListBtn = ev.target.closest("[data-crate-list]");
+        if (crateListBtn) { switchCrate(crateListBtn.getAttribute("data-crate-list")); return; }
+        if (ev.target.closest("[data-crate-prev]")) { flipCrate(-1); return; }
+        if (ev.target.closest("[data-crate-next]")) { flipCrate(1); return; }
+        if (ev.target.closest("[data-crate-play]")) { playCrateFront(); return; }
+        if (ev.target.closest("[data-crate-jump]")) { jumpToNowPlaying(); return; }
         if (ev.target.closest("[data-vinyl-art]")) { toggleVinyl(); return; }
         if (ev.target.closest("[data-vinyl-retry]")) {
           vinylState.blocked = false;
