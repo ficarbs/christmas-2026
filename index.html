@@ -1067,6 +1067,16 @@
         font-family: "Playfair Display", Georgia, serif; font-style: italic;
         font-size: 0.82rem;
       }
+      /* Phones: with six books on Franco's shelf, the spines slim
+         down so the pulled-forward cover keeps a book-like shape
+         instead of being squeezed and cropped. */
+      @media (max-width: 560px) {
+        .book-row { gap: 2px; min-height: 280px; }
+        .book { min-width: 24px; }
+        .book:not(.is-out) { flex-basis: 26px; height: calc(var(--h, 268px) * 0.94); }
+        .book.is-out { flex-basis: 48vw; height: 272px; }
+        .book-ghost { flex-basis: 26px; min-width: 24px; height: 242px; }
+      }
       .bookshelf-body.is-fading { animation: crateFade 0.24s ease both; }
       @media (prefers-reduced-motion: reduce) {
         .bookshelf-body.is-fading { animation: none; }
@@ -1560,6 +1570,7 @@
     <script src="assets/img16.js"></script>
     <script src="assets/img17.js"></script>
     <script src="assets/img18.js"></script>
+    <script src="assets/img19.js"></script>
     <script>
       document.querySelectorAll("[data-vimg]").forEach(function(el){
         var u=window.__VIMG[+el.getAttribute("data-vimg")];
@@ -2762,19 +2773,22 @@
           heading: "Franco's shelf", plaque: "Franco's Bookshelf",
           sub: "A few favorites to start — the full list is on its way. Tap a spine and the book comes forward; tap it again to slide it back home.",
           books: [
-            { title: "Dungeon Crawler Carl", author: "Matt Dinniman", motif: "dungeon", cover: window.__VIMG[8],
+            { title: "The Holy Bible", author: "RSV-2CE", byline: "Ignatius Catholic Study Bible · RSV Second Catholic Edition", motif: "cross", cover: window.__VIMG[8],
+              note: "The book above all books — the one every other book on this shelf points back to.",
+              color: "#16215c", ink: "#f3d98b", width: 56, height: 284 },
+            { title: "Dungeon Crawler Carl", author: "Matt Dinniman", motif: "dungeon", cover: window.__VIMG[9],
               note: "A man, his cat, and the world's deadliest dungeon — Franco read every book in the series and would happily start over.",
               color: "#171717", ink: "#f5c518", width: 52, height: 276 },
-            { title: "Man's Search for Meaning", author: "Viktor E. Frankl", motif: "sun", cover: window.__VIMG[9],
+            { title: "Man's Search for Meaning", author: "Viktor E. Frankl", motif: "sun", cover: window.__VIMG[10],
               note: "Frankl on finding meaning even in suffering — a short book that stays with you long after the last page.",
               color: "#a8c8e0", ink: "#1d3a5f", width: 44, height: 258 },
-            { title: "Seeds of Greatness", author: "Denis Waitley", motif: "sprout", cover: window.__VIMG[10],
+            { title: "Seeds of Greatness", author: "Denis Waitley", motif: "sprout", cover: window.__VIMG[11],
               note: "The one on Franco's nightstand right now — Waitley on growing, seed by seed, into your best life.",
               color: "#f0ead8", ink: "#1d4e89", width: 48, height: 266 },
-            { title: "Shadow Cell", author: "Andy Bustamante", motif: "eye", cover: window.__VIMG[11],
+            { title: "Shadow Cell", author: "Andy Bustamante", motif: "eye", cover: window.__VIMG[12],
               note: "A former CIA officer's spy thriller — the kind of book that makes you check over your shoulder.",
               color: "#b3232a", ink: "#fdf9ee", width: 50, height: 272 },
-            { title: "Confessions", author: "St. Augustine", motif: "flame", cover: window.__VIMG[12],
+            { title: "Confessions", author: "St. Augustine", motif: "flame", cover: window.__VIMG[13],
               note: "Augustine's own story of a restless heart — and Franco's confirmation saint, so this one is personal.",
               color: "#43301f", ink: "#f3d98b", width: 46, height: 262 }
           ]
@@ -2782,10 +2796,13 @@
         {
           key: "vikki", owner: "Vikki",
           heading: "Vikki's shelf", plaque: "Vikki's Bookshelf",
-          sub: "Vikki's shelf is just getting started — one favorite so far, with more on the way. Tap the spine and the book comes forward; tap it again to slide it back home.",
+          sub: "Vikki's shelf is just getting started — two favorites so far, with more on the way. Tap a spine and the book comes forward; tap it again to slide it back home.",
           books: [
-            { title: "The Power of Positive Thinking", author: "Norman Vincent Peale", year: "1952", motif: "sunrise", cover: window.__VIMG[13],
-              note: "The first book on Vikki's shelf — Peale's classic on faith, confidence, and expecting good things. More of her favorites are on their way.",
+            { title: "The Holy Bible", author: "RSV-2CE", byline: "Ignatius Catholic Study Bible · RSV Second Catholic Edition", motif: "cross", cover: window.__VIMG[8],
+              note: "The book above all books — first on Vikki's shelf, where it belongs.",
+              color: "#16215c", ink: "#f3d98b", width: 56, height: 284 },
+            { title: "The Power of Positive Thinking", author: "Norman Vincent Peale", year: "1952", motif: "sunrise", cover: window.__VIMG[14],
+              note: "Peale's classic on faith, confidence, and expecting good things. More of her favorites are on their way.",
               color: "#a4262c", ink: "#fdf3d8", width: 50, height: 270 }
           ]
         }
@@ -2795,7 +2812,7 @@
          { title, subtitle, tagline, year, meta, note, art, poster,
            watch } — poster is the real one-sheet image. */
       var MOVIES = [
-        { title: "Zero A.D.", subtitle: "The Birth of Christ", art: "zeroad", poster: window.__VIMG[14],
+        { title: "Zero A.D.", subtitle: "The Birth of Christ", art: "zeroad", poster: window.__VIMG[15],
           tagline: "A star rises over Bethlehem",
           year: "2026",
           meta: "Angel Studios · In theaters December 11, 2026",
@@ -2804,7 +2821,7 @@
             { name: "In theaters now", how: "Opened December 11, 2026 — tickets & showtimes", url: "https://www.angel.com/movies/zero-ad?gad_campaignid=24353421970&utm_content&utm_id&utm_term" },
             { name: "Angel app", how: "Streaming after the theatrical run — no date announced yet" }
           ] },
-        { title: "The Prince of Egypt", poster: window.__VIMG[15],
+        { title: "The Prince of Egypt", poster: window.__VIMG[16],
           tagline: "The power is real. The story is forever. The time is now.",
           year: "1998",
           meta: "DreamWorks Animation · PG · 1h 39m",
@@ -2820,7 +2837,7 @@
          { title, years, note, color, ink, width, height, motif,
            cover, watch } — cover is the show's real key art. */
       var SERIES = [
-        { title: "The Chosen", years: "2019 – present", motif: "chosen", cover: window.__VIMG[16],
+        { title: "The Chosen", years: "2019 – present", motif: "chosen", cover: window.__VIMG[17],
           note: "The life of Jesus through the eyes of the people who met Him. If you start one show this Christmas, start here.",
           color: "#8a5a33", ink: "#fdf6e3", width: 58, height: 292,
           watch: [
@@ -2828,14 +2845,14 @@
             { name: "The Chosen app", how: "Seasons 1–5 free", url: "https://watch.thechosen.tv/" },
             { name: "BYUtv", how: "Free with ads" }
           ] },
-        { title: "House of the Dragon", years: "2022 – present", motif: "dragon", cover: window.__VIMG[17],
+        { title: "House of the Dragon", years: "2022 – present", motif: "dragon", cover: window.__VIMG[18],
           note: "Dragons, thrones, and a family tearing itself apart — HBO's Targaryen saga, best watched with someone to gasp with.",
           color: "#17130f", ink: "#e8dcc0", width: 60, height: 298,
           watch: [
             { name: "HBO Max", how: "Seasons 1–3 streaming", url: "https://play.hbomax.com/show/c68e69d7-9317-428a-a615-cdf8fe5a2e06?season=1&utm_source=facebook&utm_medium=paid-social&utm_id=fb|120251165844840167|120251165845530167|120251165862890167" },
             { name: "Apple TV · Fandango at Home", how: "Buy seasons to keep" }
           ] },
-        { title: "Rick and Morty", years: "2013 – present", motif: "portal", cover: window.__VIMG[18],
+        { title: "Rick and Morty", years: "2013 – present", motif: "portal", cover: window.__VIMG[19],
           note: "A genius grandpa, his grandson, and every universe imaginable — our wildcard pick for after the cocoa.",
           color: "#0e4a4f", ink: "#d8fff4", width: 58, height: 288,
           watch: [
@@ -2850,6 +2867,7 @@
       var shelfState = { bookshelf: "franco", book: { franco: 0, vikki: 0 }, tape: 0, poster: 0 };
 
       var MOTIFS = {
+        cross: '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M50 10v80M28 36h44"/><circle cx="50" cy="50" r="42" opacity="0.55"/></svg>',
         dungeon: '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M22 92V48a28 28 0 0 1 56 0v44"/><path d="M34 92V52a16 16 0 0 1 32 0v40"/><path d="M14 92h72M22 74h12M66 74h12M22 58h12M66 58h12"/><circle cx="50" cy="30" r="4" fill="currentColor" stroke="none"/></svg>',
         sun: '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><circle cx="50" cy="42" r="15"/><path d="M50 12v8M24 24l6 6M76 24l-6 6M14 46h9M77 46h9"/><path d="M10 72c14-8 26-8 40 0s26 8 40 0M10 86c14-8 26-8 40 0s26 8 40 0"/></svg>',
         sprout: '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M50 92V52"/><path d="M50 58C50 40 38 30 20 30c0 18 12 28 30 28Z"/><path d="M50 50c0-16 10-26 28-26 0 17-11 26-28 26Z"/><path d="M26 92h48"/></svg>',
@@ -2891,6 +2909,7 @@
       }
 
       function bookByLine(b) {
+        if (b.byline) return b.byline;
         return "by " + b.author + (b.year ? " · " + b.year : "");
       }
 
@@ -2901,7 +2920,7 @@
         var books = shelf.books.map(function (b, i) {
           var out = i === pulled;
           return '<button type="button" class="book' + (out ? " is-out" : "") + '" data-book="' + i + '" ' +
-            'aria-pressed="' + out + '" aria-label="' + esc(b.title) + " by " + esc(b.author) + (out ? " — tap to slide it back" : " — tap to pull it forward") + '" ' +
+            'aria-pressed="' + out + '" aria-label="' + esc(b.title) + ", " + esc(bookByLine(b)) + (out ? " — tap to slide it back" : " — tap to pull it forward") + '" ' +
             'style="--c:' + b.color + ";--ink-on:" + b.ink + ";--w:" + b.width + "px;--h:" + b.height + 'px">' +
             '<span class="book-spine" aria-hidden="true">' +
               '<span class="book-spine-title">' + esc(b.title) + "</span>" +
@@ -2979,7 +2998,7 @@
           var out = j === shelfState.book[shelf.key];
           el.classList.toggle("is-out", out);
           el.setAttribute("aria-pressed", String(out));
-          el.setAttribute("aria-label", shelf.books[j].title + " by " + shelf.books[j].author + (out ? " — tap to slide it back" : " — tap to pull it forward"));
+          el.setAttribute("aria-label", shelf.books[j].title + ", " + bookByLine(shelf.books[j]) + (out ? " — tap to slide it back" : " — tap to pull it forward"));
         });
         if (shelfState.book[shelf.key] === -1) {
           detail.innerHTML = shelfDetailHTML("The shelf is yours", "Pick a spine", shelf.owner + "'s favorites", "Tap any book on the shelf and it will come forward to meet you.");
