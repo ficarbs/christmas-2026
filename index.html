@@ -368,7 +368,10 @@
       .stamp{
         position:absolute; right:0; top:0; z-index:1; width:84px; height:96px; background:#1d4636; color:#fdf9ee;
         padding:6px; text-align:center; transform:rotate(3deg);
-        -webkit-mask: radial-gradient(circle at 0 0, transparent 4px, #000 4.5px) 0 0/12px 12px;
+        /* Perforate the edge only: the solid center layer keeps the
+           holes from punching through the lettering. */
+        -webkit-mask: linear-gradient(#000, #000) center/calc(100% - 12px) calc(100% - 12px) no-repeat,
+          radial-gradient(circle at 0 0, transparent 4px, #000 4.5px) 0 0/12px 12px;
         outline:2px dashed rgba(253,249,238,.85); outline-offset:-5px;
         display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
       }
@@ -513,13 +516,14 @@
          stage take its height instead of clipping its buttons. */
       .player-screen.is-blocked { aspect-ratio: auto; }
       .player-screen iframe.player-embed {
-        /* Concealed, not display:none — removing it from layout can
-           stop playback. 1x1 and transparent, inside the deck. */
-        position: absolute; left: 0; bottom: 0; width: 1px; height: 1px;
-        border: 0; opacity: 0; pointer-events: none;
+        /* Hidden behind the opaque album art, at full stage size.
+           YouTube intermittently paused a 1x1 transparent player a
+           second or two into a song. */
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        border: 0; pointer-events: none; z-index: 0;
       }
       .player-art {
-        position: absolute; inset: 0; width: 100%; height: 100%;
+        position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1;
         border: 0; padding: 0; margin: 0; display: block; cursor: pointer;
         font: inherit; color: #fdf9ee; text-align: left; overflow: hidden;
         background:
@@ -593,6 +597,8 @@
         transition: height 0.12s ease;
       }
       .yt-progress:hover::before, .yt-progress.is-scrubbing::before { height: 6px; }
+      /* Finger-sized touch area around the thin bar */
+      .yt-progress::after { content: ""; position: absolute; left: 0; right: 0; top: -11px; bottom: -11px; }
       .yt-progress-buffer {
         position: absolute; left: 0; top: 50%; height: 4px; width: 0;
         transform: translateY(-50%); border-radius: 2px; background: rgba(253,249,238,.45);
@@ -880,22 +886,22 @@
       .house-top--playlists {
         background:
           linear-gradient(100deg, rgba(20, 12, 5, 0.82), rgba(20, 12, 5, 0.45) 62%, rgba(20, 12, 5, 0.25)),
-          var(--vimg-4) center 38% / cover no-repeat;
+          url("assets/img/4.webp") center 38% / cover no-repeat;
       }
       .house-top--books {
         background:
           linear-gradient(100deg, rgba(43, 28, 8, 0.84), rgba(43, 28, 8, 0.48) 62%, rgba(43, 28, 8, 0.28)),
-          var(--vimg-5) center 42% / cover no-repeat;
+          url("assets/img/5.webp") center 42% / cover no-repeat;
       }
       .house-top--movies {
         background:
           linear-gradient(100deg, rgba(28, 16, 48, 0.84), rgba(28, 16, 48, 0.48) 62%, rgba(28, 16, 48, 0.28)),
-          var(--vimg-6) center 40% / cover no-repeat;
+          url("assets/img/6.webp") center 40% / cover no-repeat;
       }
       .house-top--series {
         background:
           linear-gradient(100deg, rgba(10, 32, 24, 0.84), rgba(10, 32, 24, 0.48) 62%, rgba(10, 32, 24, 0.28)),
-          var(--vimg-7) center 40% / cover no-repeat;
+          url("assets/img/7.webp") center 40% / cover no-repeat;
       }
       .house-top .back-btn { padding: 0.45rem 0.85rem; font-size: 0.92rem; }
       .house-heading { flex: 1; min-width: 11rem; }
@@ -958,6 +964,17 @@
         .crate-toggle button small { font-size: 0.68rem; }
       }
 
+      @media (max-width: 400px) {
+        /* Prev / Pause / Next ran past the deck's edge and got cut. */
+        .player-controls { flex-wrap: wrap; }
+        .player-controls { gap: 0.25rem; }
+        .player-controls .pctl { padding: 0.45rem 0.24rem; font-size: 0.8rem; }
+      }
+      @media (max-width: 374px) {
+        /* House signs ran past the scene's edge and got cut. */
+        .sign-what { white-space: normal; max-width: 10.5rem; }
+      }
+
       /* ---------- Library Cottage: Franco's & Vikki's bookshelves ----------
          Upright spines on a wooden shelf, like the real thing.
          A toggle (like the Music House crate) switches between
@@ -1008,7 +1025,9 @@
         content: ""; flex: none; width: 62%; height: 2px; background: currentColor; opacity: 0.55;
       }
       .book-spine-title {
-        writing-mode: vertical-rl; flex: 1; display: flex; align-items: center;
+        /* Never shrinks: long titles were cut mid-word. The author
+           line below gives way instead. */
+        writing-mode: vertical-rl; flex: 1 0 auto; display: flex; align-items: center;
         font-family: "Playfair Display", Georgia, serif; font-weight: 700;
         font-size: clamp(0.72rem, 2.4vw, 0.9rem); line-height: 1.15; letter-spacing: 0.01em;
         padding: 0.55rem 0; white-space: nowrap; overflow: hidden;
@@ -1016,7 +1035,8 @@
       .book-spine-author {
         writing-mode: vertical-rl; font-size: 0.55rem; font-weight: 800;
         letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85;
-        white-space: nowrap; overflow: hidden; max-height: 6.4rem; margin-top: 0.5rem;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        flex: 0 1 auto; min-height: 0; max-height: 6.4rem; margin-top: 0.5rem;
       }
       .book-cover {
         opacity: 0; transform: translateY(14px) scale(0.96); pointer-events: none;
@@ -1372,7 +1392,7 @@
     <div id="village-view">
     <header class="hero">
       <div class="hero-img-wrap">
-        <img src="" data-vimg="0" alt="A storybook Christmas village at dusk — snow-dusted mission-style cottages, a small church, and a tall decorated tree glowing in the square" width="2352" height="1008" />
+        <img src="assets/img/0.webp" srcset="assets/img/0-phone.webp 1200w, assets/img/0.webp 2352w" sizes="100vw" fetchpriority="high" alt="A storybook Christmas village at dusk — snow-dusted mission-style cottages, a small church, and a tall decorated tree glowing in the square" width="2352" height="1008" />
       </div>
       <div class="hero-text">
         <p class="hero-greeting">From our home to yours · Christmas 2026</p>
@@ -1408,7 +1428,7 @@
           <p>Follow the snowy path through our little village — the Music House first, then the Library Cottage, the Picture House, and the Fireside Lodge. Tap a house right in the scene to step inside.</p>
         </div>
         <nav class="village-scene" aria-label="Village houses — tap a house in the scene to step inside">
-          <img src="" data-vimg="1" alt="One storybook Christmas village scene at dusk: a snowy cobblestone path winds down past the red Music House with a treble clef on its gable, the golden Library Cottage with bookshelves in its window, the plum Picture House with a glowing cinema marquee, and the green Fireside Lodge with a fire in its window, pine trees and falling snow all around" width="1120" height="2240" />
+          <img src="assets/img/1.webp" loading="lazy" alt="One storybook Christmas village scene at dusk: a snowy cobblestone path winds down past the red Music House with a treble clef on its gable, the golden Library Cottage with bookshelves in its window, the plum Picture House with a glowing cinema marquee, and the green Fireside Lodge with a fire in its window, pine trees and falling snow all around" width="1120" height="2240" />
           <a class="house-hotspot hotspot-music" href="#playlists" aria-label="Step inside the Music House — Christmas Playlists">
             <span class="house-sign sign-left"><span class="house-num" aria-hidden="true">1</span><span class="sign-text"><span class="sign-house">The Music House</span><span class="sign-what">Christmas Playlists · tap to step inside →</span></span></span>
           </a>
@@ -1425,7 +1445,7 @@
       </section>
 
       <section class="tab-panel" id="panel-home" role="tabpanel" aria-labelledby="tab-home">
-        <div class="letter" role="img" aria-label="A Christmas postcard from Franco and Vikki Carbajal in San Antonio to their family">
+        <div class="letter" role="group" aria-label="A Christmas postcard from Franco and Vikki Carbajal in San Antonio to their family">
           <div class="airmail" aria-hidden="true"></div>
           <div class="postcard-top">
             <p class="postcard-label">Postcard · Greetings from San Antonio<small>Christmas 2026 — wish you were here, so we're coming to you</small></p>
@@ -1503,7 +1523,7 @@
               <g id="dalekCar" aria-hidden="true">
                 <g id="carFlip">
                   <g class="car-bob">
-                    <image class="car-img" data-vimg="2" x="-62" y="-72" width="124" height="90" preserveAspectRatio="xMidYMid meet"/>
+                    <image class="car-img" href="assets/img/2.webp" x="-62" y="-72" width="124" height="90" preserveAspectRatio="xMidYMid meet"/>
                   </g>
                 </g>
               </g>
@@ -1525,7 +1545,7 @@
       <section class="tab-panel" id="panel-mass" role="tabpanel" aria-labelledby="tab-mass" hidden>
         <div class="mass-card">
           <figure class="mass-photo">
-            <img src="" data-vimg="3" alt="St. Ann Catholic Parish in Coppell, Texas — a Spanish Colonial church with twin bell towers, gleaming copper domes, red tile roofs, and a round rose window" width="975" height="325" />
+            <img src="assets/img/3.jpg" loading="lazy" alt="St. Ann Catholic Parish in Coppell, Texas — a Spanish Colonial church with twin bell towers, gleaming copper domes, red tile roofs, and a round rose window" width="975" height="325" />
             <figcaption>St. Ann Catholic Parish, Coppell — we'll see you under the copper dome.</figcaption>
           </figure>
           <h2 id="mass-h">Christmas Eve Mass — you're invited</h2>
@@ -1551,35 +1571,30 @@
       <p class="names">— Franco &amp; Vikki Carbajal · San Antonio, Texas</p>
     </footer>
 
-    <script src="assets/img0.js"></script>
-    <script src="assets/img1.js"></script>
-    <script src="assets/img2.js"></script>
-    <script src="assets/img3.js"></script>
-    <script src="assets/img4.js"></script>
-    <script src="assets/img5.js"></script>
-    <script src="assets/img6.js"></script>
-    <script src="assets/img7.js"></script>
-    <script src="assets/img8.js"></script>
-    <script src="assets/img9.js"></script>
-    <script src="assets/img10.js"></script>
-    <script src="assets/img11.js"></script>
-    <script src="assets/img12.js"></script>
-    <script src="assets/img13.js"></script>
-    <script src="assets/img14.js"></script>
-    <script src="assets/img15.js"></script>
-    <script src="assets/img16.js"></script>
-    <script src="assets/img17.js"></script>
-    <script src="assets/img18.js"></script>
-    <script src="assets/img19.js"></script>
     <script>
-      document.querySelectorAll("[data-vimg]").forEach(function(el){
-        var u=window.__VIMG[+el.getAttribute("data-vimg")];
-        if(el.tagName.toLowerCase()==="image"){el.setAttribute("href",u);}else{el.src=u;}
-      });
-      document.documentElement.style.setProperty("--vimg-4","url("+window.__VIMG[4]+")");
-      document.documentElement.style.setProperty("--vimg-5","url("+window.__VIMG[5]+")");
-      document.documentElement.style.setProperty("--vimg-6","url("+window.__VIMG[6]+")");
-      document.documentElement.style.setProperty("--vimg-7","url("+window.__VIMG[7]+")");
+      /* Every picture is its own file, fetched only when it is shown. */
+      window.__VIMG = [
+        "assets/img/0.webp",
+        "assets/img/1.webp",
+        "assets/img/2.webp",
+        "assets/img/3.jpg",
+        "assets/img/4.webp",
+        "assets/img/5.webp",
+        "assets/img/6.webp",
+        "assets/img/7.webp",
+        "assets/img/8.webp",
+        "assets/img/9.jpg",
+        "assets/img/10.jpg",
+        "assets/img/11.webp",
+        "assets/img/12.jpg",
+        "assets/img/13.jpg",
+        "assets/img/14.jpg",
+        "assets/img/15.webp",
+        "assets/img/16.webp",
+        "assets/img/17.jpg",
+        "assets/img/18.webp",
+        "assets/img/19.webp"
+      ];
     </script>
     <script>
       /* ============================================================
@@ -2292,9 +2307,8 @@
          is the album art, the record spins over it, and our own
          controls (Prev / Play-Pause / Next, the progress bar, and
          tapping the art itself) drive playback. The embed iframe
-         stays in the DOM carrying the audio, visually concealed
-         (1x1, transparent — never display:none, which can stop
-         playback).
+         stays in the DOM carrying the audio, hidden behind the album
+         art (never display:none, which can stop playback).
          Playback is started the way iOS Safari requires: the tap on a
          record synchronously inserts the YouTube embed iframe
          (autoplay=1, playsinline=1) into the player deck, inside that
@@ -2321,7 +2335,7 @@
          tapping any vinyl opens that track on YouTube directly. */
       var vinylState = {
         list: null, index: -1, playing: false, started: false, frame: null, endedFrame: null,
-        ready: false, blocked: false, readyTimer: null, stuckTimer: null,
+        ready: false, stalled: false, blocked: false, readyTimer: null, stuckTimer: null,
         wantPlay: false, everPlayed: false,
         currentTime: 0, duration: 0, loadedFraction: 0, scrubbing: false
       };
@@ -2491,7 +2505,7 @@
          same re Error 153, verified) with referrerpolicy="origin" so
          a referrer is sent whenever the host frame allows one.
          Audio-only: the iframe is concealed by the .player-embed
-         class (1x1, transparent, aria-hidden, out of the tab order)
+         class (behind the album art, aria-hidden, out of the tab order)
          and our own controls drive it via postMessage. */
       function insertEmbed(track) {
         var screen = document.getElementById("playerScreen");
@@ -2664,7 +2678,11 @@
           if (typeof data.info.videoLoadedFraction === "number") vinylState.loadedFraction = data.info.videoLoadedFraction;
           updateProgressUI();
         }
-        if (state === 1) { vinylState.playing = true; vinylState.everPlayed = true; vinylState.wantPlay = true; clearTimeout(vinylState.stuckTimer); setVinylUI(); }
+        /* While the song is stalled (3) or dropped (-1), hold the
+           clock rather than counting on through the silence. */
+        if (state !== null) vinylState.stalled = state === 3 || state === -1;
+        if (state === -1 && vinylState.everPlayed) { vinylState.playing = false; vinylState.wantPlay = false; setVinylUI(); }
+        else if (state === 1) { vinylState.playing = true; vinylState.everPlayed = true; vinylState.wantPlay = true; clearTimeout(vinylState.stuckTimer); setVinylUI(); }
         else if (state === 2) { vinylState.playing = false; if (vinylState.everPlayed) vinylState.wantPlay = false; setVinylUI(); }
         else if (state === 0 && vinylState.endedFrame !== vinylState.frame) {
           vinylState.endedFrame = vinylState.frame;
@@ -2674,7 +2692,7 @@
 
       /* Smooth the bar between infoDelivery updates while playing. */
       setInterval(function () {
-        if (vinylState.playing && vinylState.ready && !vinylState.scrubbing && vinylState.duration > 0) {
+        if (vinylState.playing && !vinylState.stalled && vinylState.ready && !vinylState.scrubbing && vinylState.duration > 0) {
           vinylState.currentTime = Math.min(vinylState.duration, vinylState.currentTime + 0.25);
           updateProgressUI();
         }
@@ -3367,8 +3385,11 @@
         window.scrollTo({ top: Math.max(0, y), behavior: reducedMotion.matches ? "auto" : "instant" });
       }
 
+      var stopDrive = null; /* set by the road trip script below */
+
       function showTab(name, opts) {
         if (!HOME_PANELS[name]) name = "home";
+        if (name !== "road" && stopDrive) stopDrive();
         currentTab = name;
         homeTabs.forEach(function (tab) {
           var active = tab.getAttribute("data-tab") === name;
@@ -3717,7 +3738,7 @@
             dotsEl.appendChild(b);
           });
         }
-        function sleep(ms){ return new Promise(function(res){ var elapsed=0; (function tick(){ if(paused){ setTimeout(tick,180); return; } elapsed+=180; if(elapsed>=ms) res(); else setTimeout(tick,180); })(); }); }
+        function sleep(ms,myToken){ return new Promise(function(res){ var elapsed=0; (function tick(){ if(myToken!==token){ res(); return; } if(paused){ setTimeout(tick,180); return; } elapsed+=180; if(elapsed>=ms) res(); else setTimeout(tick,180); })(); }); }
         function travel(seg, dur, myToken, flip){
           return new Promise(function(res){
             if(!seg || reduced){ res(); return; }
@@ -3755,13 +3776,13 @@
         }
         async function run(myToken){
           running = true;
-          show(0); await sleep(3000);
+          show(0); await sleep(3000,myToken);
           while(myToken===token){
-            setDalekNow(legDalek[1], legMiles[1]); await travel(segs[1],1700,myToken); if(myToken!==token) break; show(1); await sleep(3000); if(myToken!==token) break;
-            setDalekNow(legDalek[2], legMiles[2]); await travel(segs[2],650,myToken); if(myToken!==token) break; show(2); await sleep(3000); if(myToken!==token) break;
-            setDalekNow(legDalek[3], legMiles[3]); await travel(segs[3],1500,myToken); if(myToken!==token) break; show(3); await sleep(3000); if(myToken!==token) break;
-            setDalekNow(legDalek[4], legMiles[4]); await travel(segs[4],2000,myToken,true); if(myToken!==token) break; show(4); await sleep(3400); if(myToken!==token) break;
-            show(0); await sleep(3000);
+            setDalekNow(legDalek[1], legMiles[1]); await travel(segs[1],1700,myToken); if(myToken!==token) break; show(1); await sleep(3000,myToken); if(myToken!==token) break;
+            setDalekNow(legDalek[2], legMiles[2]); await travel(segs[2],650,myToken); if(myToken!==token) break; show(2); await sleep(3000,myToken); if(myToken!==token) break;
+            setDalekNow(legDalek[3], legMiles[3]); await travel(segs[3],1500,myToken); if(myToken!==token) break; show(3); await sleep(3000,myToken); if(myToken!==token) break;
+            setDalekNow(legDalek[4], legMiles[4]); await travel(segs[4],2000,myToken,true); if(myToken!==token) break; show(4); await sleep(3400,myToken); if(myToken!==token) break;
+            show(0); await sleep(3000,myToken);
           }
         }
         if(playBtn) playBtn.addEventListener("click",function(){
@@ -3772,7 +3793,10 @@
         });
         if(replayBtn) replayBtn.addEventListener("click",function(){ paused=false; token++; run(token); if(playBtn) playBtn.textContent="Pause drive"; });
         show(0);
-        if(!reduced){ token++; run(token); } else if(playBtn){ playBtn.textContent="Next stop"; }
+        /* The drive starts when the Road Trip tab opens (showTab) and
+           stops when it closes, so it never animates unseen. */
+        stopDrive = function(){ token++; running=false; };
+        if(reduced && playBtn){ playBtn.textContent="Next stop"; }
       })();
 
       /* ---------- Snowfall ---------- */
